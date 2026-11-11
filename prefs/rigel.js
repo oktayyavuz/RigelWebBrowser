@@ -60,6 +60,7 @@ pref("browser.places.speculativeConnect.enabled", false);
 // Bildirim gizliliği (notifications.sys.mjs): içeriği gizle / yalnız sitenin sekmesi açıkken göster; site başına değerler JSON
 pref("rigel.notifications.hideContent", false);
 pref("rigel.notifications.onlyWithTab", false);
+pref("rigel.notifications.merge", true);
 pref("rigel.notifications.sites", "{}");
 
 // Web uygulamaları: Firefox'un yerleşik "Taskbar Tabs" özelliği (Uygulama olarak kur; webapps/api.mjs)

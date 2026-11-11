@@ -71,6 +71,8 @@ export function bildirimler() {
     row({ id: "notifTab", label: "Yalnız sitenin sekmesi açıkken bildir",
       desc: "Sitenin açık bir sekmesi (gizli olmayan bir pencerede) yoksa bildirim gösterilmez. Site kapalıyken gelen push bildirimleri bastırılır.",
       keywords: "bildirim sekme kapalı açıkken push arka plan notification tab closed", control: toggle("rigel.notifications.onlyWithTab") }),
+    row({ id: "notifMerge", label: "Çift bildirimleri birleştir", desc: "Bazı siteler aynı olay için iki bildirim yollar (ör. Instagram: mesaj + \"Görmediğin bildirimlerin var\"). 5 saniye içinde aynı siteden gelen ikincisi gösterilmez.",
+      keywords: "bildirim çift iki tekrar birleştir yinelenen duplicate instagram", control: toggle("rigel.notifications.merge", { get: () => getPref("rigel.notifications.merge", true) }) }),
     row({ id: "notifBlock", label: "Yeni bildirim isteklerini engelle",
       desc: "Siteler bildirim izni isteyemez. Daha önce verilen izinler aşağıda durur.",
       keywords: "bildirim iste sor engelle notification request block default", control: toggle("permissions.default.desktop-notification", {

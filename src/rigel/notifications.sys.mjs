@@ -89,6 +89,12 @@ function cloneAlert(alert, title, text, imageURL) {
   return copy;
 }
 
+// Aynı site çoğu zaman aynı olay için iki bildirim yollar (sayfanın kendisi + arka plan push'u; ör. Instagram'ın
+// "Görmediğin bildirimlerin var" ile mesaj bildirimi). Kısa aralıkta gelen ikincisi gösterilmez.
+const PREF_MERGE = "rigel.notifications.merge";
+const MERGE_MS = 5000;
+const lastShown = new Map();
+
 class AlertsProxy {
   constructor(inner) {
     this.inner = inner;
@@ -116,6 +122,15 @@ class AlertsProxy {
           // Bildirim nesnesi kapanmış sayılsın.
           try { listener?.observe(null, "alertfinished", alert.cookie); } catch {}
           return null;
+        }
+        if (Services.prefs.getBoolPref(PREF_MERGE, true)) {
+          const now = Date.now();
+          if (now - (lastShown.get(origin) ?? 0) < MERGE_MS) {
+            log(`birleştirildi (art arda): ${origin}`);
+            try { listener?.observe(null, "alertfinished", alert.cookie); } catch {}
+            return null;
+          }
+          lastShown.set(origin, now);
         }
         if (cfg.hide) {
           const name = siteName(origin);
