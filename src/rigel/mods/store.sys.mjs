@@ -7,7 +7,7 @@
 //    tarayıcı kodudur: paketle gelen (bundled) katalogdan doğrudan, uzak/bağlantı kaynaklarından yalnız çağıran
 //    `allowScript: true` verirse (kullanıcı "Bu mod kod çalıştırır" uyarısını onayladıktan sonra) indirilir.
 //    Aksi halde fetchEntryFiles `code = "script-consent"` hatası fırlatır.
-//  - Uzak adresler yalnız http/https; yönlendirmeler dahil. Zaman aşımı + boyut sınırı.
+//  - Uzak adresler yalnız https; yönlendirmeler dahil. Zaman aşımı + boyut sınırı.
 //  - CSS'te uzak kaynak (url(http…), @import, yazı tipi vb.), kaçış dizileri, -moz-binding ve dengesiz
 //    küme parantezi (kapsayıcı @-moz-document'ten çıkma) reddedilir; @import satırları ayıklanır.
 //  - Kimlikler ve dosya adları beyaz listeden gelir (yol gezintisi yok).
@@ -51,7 +51,8 @@ export function cleanMeta(raw, selfId = "") {
 function schemeOf(url) {
   try { return Services.io.newURI(url).scheme; } catch { return ""; }
 }
-export const isRemote = url => ["http", "https"].includes(schemeOf(url));
+// Uzak kaynak yalnız https: düz http ile gelen kod/CSS ağda değiştirilebilir.
+export const isRemote = url => schemeOf(url) === "https";
 const isBundled = url => url.startsWith("chrome://userscripts/content/mods/store/");
 
 function resolve(rel, base) {
@@ -67,7 +68,7 @@ export function normalizeInputUrl(input) {
   let u = String(input ?? "").trim();
   if (!u) throw new Error("Adres boş.");
   if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u;
-  if (!isRemote(u)) throw new Error("Yalnız http/https adresleri kabul edilir.");
+  if (!isRemote(u)) throw new Error("Yalnız https adresleri kabul edilir.");
   let url;
   try { url = new URL(u); } catch { throw new Error("Adres geçersiz."); }
   if (url.hostname === "github.com") {
@@ -89,7 +90,7 @@ async function getFetch() {
   return f;
 }
 
-/** Sınırlı, zaman aşımlı metin indirme. chrome:// (paket içi) ve http(s) kabul eder. */
+/** Sınırlı, zaman aşımlı metin indirme. chrome:// (paket içi) ve https kabul eder. */
 export async function fetchText(url, limit, { allowMissing = false } = {}) {
   const remote = isRemote(url);
   if (!remote && !isBundled(url)) throw new Error("İzin verilmeyen adres: " + url);

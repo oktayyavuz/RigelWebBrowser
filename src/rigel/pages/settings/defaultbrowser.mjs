@@ -6,7 +6,7 @@ export const isWin = () => Services.appinfo.OS === "WINNT";
 async function run(cmd, args) {
   const { Subprocess } = ChromeUtils.importESModule("resource://gre/modules/Subprocess.sys.mjs");
   const command = await Subprocess.pathSearch(cmd);
-  const proc = await Subprocess.call({ command, arguments: args, environmentAppend: true, stderr: "pipe" });
+  const proc = await Subprocess.call({ command, arguments: args, environmentAppend: true, stderr: "stdout" });
   let out = "";
   for (let chunk; (chunk = await proc.stdout.readString()); ) out += chunk;
   const { exitCode } = await proc.wait();

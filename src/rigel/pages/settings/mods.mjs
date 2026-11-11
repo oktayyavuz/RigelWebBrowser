@@ -325,7 +325,7 @@ export function modlar() {
   const storeUrl = h("input", { type: "text", class: "modstr", style: "width:min(340px,100%)", spellcheck: "false", placeholder: "https://…/index.json (boş: yalnız yerleşik mağaza)", "aria-label": "Uzak mağaza adresi", value: String(getPref("rigel.mods.storeUrl", "")) });
   storeUrl.addEventListener("change", () => {
     const v = storeUrl.value.trim();
-    if (v && !/^https?:\/\//i.test(v)) { notify("Adres http:// ya da https:// ile başlamalı", false); storeUrl.value = String(getPref("rigel.mods.storeUrl", "")); return; }
+    if (v && !/^https:\/\//i.test(v)) { notify("Adres https:// ile başlamalı", false); storeUrl.value = String(getPref("rigel.mods.storeUrl", "")); return; }
     setPref("rigel.mods.storeUrl", v);
     notify(v ? "Mağaza adresi kaydedildi" : "Uzak mağaza kapatıldı");
   });

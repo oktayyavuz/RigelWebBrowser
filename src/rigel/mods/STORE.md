@@ -8,7 +8,7 @@ Esinlenme: Zen theme-store (`themes.json`, `theme.json`, `chrome.css`, `preferen
 | Kaynak | Nerede | Not |
 |---|---|---|
 | Yerleşik | `src/rigel/mods/store/index.json` + `store/<id>/…` (`chrome://userscripts/content/mods/store/`) | Çevrimdışı çalışır |
-| Uzak | tercih `rigel.mods.storeUrl` (varsayılan boş; Ayarlar › Modlar) | http/https. 9 sn zaman aşımı. Son başarılı kopya `<profil>/rigel-mods-cache/index.json` içinde saklanır; ulaşılamazsa o kullanılır. Aynı kimlik varsa daha yeni sürüm kazanır |
+| Uzak | tercih `rigel.mods.storeUrl` (varsayılan boş; Ayarlar › Modlar) | yalnız https. 9 sn zaman aşımı. Son başarılı kopya `<profil>/rigel-mods-cache/index.json` içinde saklanır; ulaşılamazsa o kullanılır. Aynı kimlik varsa daha yeni sürüm kazanır |
 | Bağlantı | Mağaza › "Bağlantıdan kur" ya da `chrome://rigel/content/store/store.html#kur=<adres>` | Dizin (`index.json`), tek giriş, `mod.json` ya da klasör adresi. GitHub arayüz adresleri (`github.com/k/r/tree/dal/yol`) otomatik ham adrese çevrilir |
 
 ## index.json
@@ -51,7 +51,7 @@ Esinlenme: Zen theme-store (`themes.json`, `theme.json`, `chrome.css`, `preferen
 - `layouts` (isteğe bağlı): yalnız gerçekten sınırlıysa yaz; yoksa mod 5 düzende de çalışıyor sayılır. Kartta 5 küçük düzen simgesi (Klasik, Yan Panel, Ada, Dock, Komuta) çıkar: çalıştığı düzenler dolu, diğerleri soluk, şu anki düzen çerçeveli. Şu anki düzen listede yoksa kartta ve Ayarlar'da "Şu anki düzeninde (X) etkisi yok" notu çıkar. `layouts` yoksa ama mod yalnız `chrome.<düzen>.css` dosyaları taşıyorsa (genel `chrome.css` ve betik yok), etkili düzenler o dosyalardan çıkarılır.
 - `conflicts` (isteğe bağlı): birlikte açılınca birbirini ezen mod kimlikleri (en çok 16). İki yönlü sayılır (A, B'yi listelerse B açıkken A'yı açmak da uyarır). Engellemez: açarken kısa uyarı, ikisi açıkken her iki satırda "X ile çakışıyor".
 - `tags`: yalnız ayrıntı panelinde gösterilir ve aramada kullanılır (en çok 6). Arama ad, özet, açıklama, yazar, etiketler ve kategori adını kapsar.
-- `files`: yalnız şu adlar: `mod.json`, `chrome.css`, `content.css`, `preferences.json`, `chrome.mjs` (betik), `chrome.<düzen>.css` (`ada|dock|komuta|yanpanel|klasik`). Adresler `index.json`'a göre göreli olabilir. `preferences.json` isteğe bağlı. Uzak dizinde adresler http/https olmalı.
+- `files`: yalnız şu adlar: `mod.json`, `chrome.css`, `content.css`, `preferences.json`, `chrome.mjs` (betik), `chrome.<düzen>.css` (`ada|dock|komuta|yanpanel|klasik`). Adresler `index.json`'a göre göreli olabilir. `preferences.json` isteğe bağlı. Uzak dizinde adresler https olmalı.
 - `preview` isteğe bağlı (png/svg/jpg adresi). Kart 16:9 gösterir; 640×360 PNG önerilir. Yerleşik modların önizlemeleri tarayıcının gerçek görüntüsüdür (aşağıda "Önizleme üretmek").
 - `license` (SPDX, ör. `MIT`) ve `source` (özgün modun adresi) isteğe bağlı; uyarlanan modlarda zorunlu say. Mağaza kartında "Kaynak: Zen mod mağazası — yazar (lisans)" satırı bunlardan çıkar (adres `github.com/zen-browser/theme-store` ise "Zen mod mağazası", değilse alan adı). Kurulumda `mod.json`'a `homepage`, `license`, `source` olarak yazılır.
 - Sürüm arttığında ("1.0.1" > "1.0.0") kurulu mod için kartta "Güncelleme var" çıkar. Güncelleme açık/kapalı durumunu ve mod ayarlarını korur.
