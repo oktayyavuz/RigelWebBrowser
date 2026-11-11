@@ -5,6 +5,7 @@ import {
   h, icon, getPref, setPref, watch, toggle, chromeWin, engineList, engineIcon, disposeAll, searchService, LAYOUTS, ACCENTS,
 } from "../settings/ui.mjs";
 import { isWin, isDefaultBrowser, makeDefaultBrowser } from "../settings/defaultbrowser.mjs";
+import { passwordImportBlock } from "../settings/passwords.mjs";
 
 const STEPS = [
   { name: "Hoş geldin" },
@@ -192,6 +193,7 @@ function importScene() {
       h("p", { class: "label", text: "Bu bilgisayarda bulunanlar" }),
       list,
       h("button", { type: "button", class: "btn soft", onclick: openMigration }, icon("import", 16), "Aktarma penceresini aç"),
+      passwordImportBlock(),
       h("p", { class: "fine", text: "Sitelerdeki açık oturumlar aktarılamaz: diğer tarayıcı onları kendine özel bir anahtarla şifreler. Sitelere bir kez yeniden giriş yapman gerekir." })),
     actions({ skip: true }));
 }

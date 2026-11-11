@@ -1,0 +1,40 @@
+/* Web uygulaması penceresi (Firefox Taskbar Tab): sekme şeridi, yer imi çubuğu ve kenar çubuğu yok;
+   yalnız geri / ileri / yenile, salt okunur adres ve menü. Rigel düzeni bu pencerede yüklenmez. */
+:root[data-rigel-app] {
+  background-color: var(--bar) !important;
+  color: var(--text);
+
+  #navigator-toolbox {
+    background: var(--bar) !important;
+    border: none !important;
+    color: var(--text);
+  }
+  #nav-bar {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  #PersonalToolbar,
+  #rigel-bookmarks,
+  #TabsToolbar,
+  #unified-extensions-button,
+  #sidebar-main,
+  #sidebar-box,
+  #sidebar-splitter,
+  #sidebar-launcher-splitter,
+  #firefox-view-button,
+  #fxa-toolbar-menu-button {
+    display: none !important;
+  }
+  #urlbar:not([focused]) {
+    --urlbar-box-bgcolor: var(--surface, rgba(127, 127, 127, 0.14));
+    --urlbar-box-hover-bgcolor: var(--surface, rgba(127, 127, 127, 0.14));
+  }
+  #tabbrowser-tabbox,
+  #browser,
+  .browserContainer {
+    background: var(--bg) !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+}

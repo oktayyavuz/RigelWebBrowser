@@ -22,6 +22,8 @@ const sheetOf = name => `${BASE}layouts/${name}.css`;
 const moduleOf = name => `${BASE}shell/${name}.mjs`;
 
 const root = document.documentElement;
+// Web uygulaması penceresi (Taskbar Tab): Rigel düzeni yüklenmez, çıplak ve sade kalır (webapps.uc.mjs).
+const APP_WINDOW = root.hasAttribute("taskbartab");
 const utils = window.windowUtils;
 const Rigel = (window.Rigel ??= {});
 
@@ -143,6 +145,7 @@ async function applyLayout(name, { early = false } = {}) {
 }
 
 function enqueue(name, opts) {
+  if (APP_WINDOW) return queue;
   queue = queue.then(() => applyLayout(name, opts)).catch(e => dump(`[rigel] düzen hatası: ${e}\n`));
   return queue;
 }

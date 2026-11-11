@@ -1,0 +1,13 @@
+/* data-rigel-reduce-motion (theme/reducemotion.mjs): bütün geçişler ve animasyonlar fiilen kapanır.
+   Süre 0 yerine çok kısa: animationend / transitionend bekleyen kod takılmasın. */
+:root[data-rigel-reduce-motion],
+:root[data-rigel-reduce-motion] *,
+:root[data-rigel-reduce-motion] *::before,
+:root[data-rigel-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}

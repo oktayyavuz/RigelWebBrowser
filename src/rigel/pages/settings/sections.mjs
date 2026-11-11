@@ -10,6 +10,9 @@ import { studio } from "./studio.mjs";
 import { yeniSekme } from "./newtab.mjs";
 import { ACTIONS } from "chrome://userscripts/content/search/keymap.mjs";
 import { isWin, isDefaultBrowser, makeDefaultBrowser } from "./defaultbrowser.mjs";
+import { passwordImportBlock } from "./passwords.mjs";
+import { bildirimler } from "./notifications.mjs";
+import { uygulamalar } from "./webapps.mjs";
 
 const P = Services.prefs;
 const rigelApi = () => chromeWin()?.Rigel;
@@ -23,6 +26,12 @@ function gorunum() {
   return [
     card(null,
       row({ id: "layout", label: "Düzen", desc: "Seçtiğin düzen hemen uygulanır. Ctrl Shift L ile de değiştirebilirsin.", keywords: "düzen ada dock komuta yan panel klasik layout", control: layoutPicker(), stack: true })),
+    card("Hareket",
+      row({ id: "reduceMotion", label: "Animasyonları azalt", desc: "Geçişleri ve animasyonları kapatır; işlemci ve pil kullanımı düşer, hareket hassasiyeti olanlara iyi gelir. Sistem: işletim sisteminin \"hareketi azalt\" ayarını izler.",
+        keywords: "animasyon azalt hareket geçiş reduce motion performans cpu pil",
+        control: seg([["auto", "Sistem"], ["on", "Açık"], ["off", "Kapalı"]], {
+          get: () => getPref("rigel.reduceMotion", "auto"), set: v => setPref("rigel.reduceMotion", v), names: ["rigel.reduceMotion"],
+        }) })),
     card("Renkler",
       row({ id: "theme", label: "Tema", desc: "Sistem, işletim sisteminin açık/koyu ayarını izler.", keywords: "koyu açık karanlık dark light sistem tema", control: themeSeg() }),
       row({ id: "accent", label: "Vurgu rengi", keywords: "renk accent mavi mor yeşil turuncu pembe", control: accentPicker() }),
@@ -235,6 +244,7 @@ export function gizlilik() {
         control: toggle("media.peerconnection.ice.default_address_only") })),
     card("Çerezler",
       row({ id: "cookies", label: "Üçüncü taraf çerezleri", desc: "Başka sitelerin yerleştirdiği çerezler.", keywords: "çerez cerez üçüncü taraf cookie izleyici", control: cookies })),
+    bildirimler(),
     card("Kapanışta temizle",
       row({ id: "clearOnShutdown", label: "Rigel kapanınca verileri sil", desc: "Seçilen veriler her kapanışta silinir.", keywords: "kapanışta temizle sil geçmiş çerez önbellek sanitize shutdown", control: clearOn }),
       row({ id: "clearWhat", label: "Neler silinsin", sub: true, keywords: "çerez geçmiş önbellek form", control: clearBox, stack: true })),
@@ -282,8 +292,8 @@ function izinler() {
         control: h("div", { class: "stackbox" }, filter, box), stack: true })),
     card("Genel",
       row({ id: "popups", label: "Açılır pencereleri engelle", keywords: "popup açılır pencere engelle", control: toggle("dom.disable_open_during_load") }),
-      row({ id: "notifs", label: "Sitelerin bildirim istemesini engelle", keywords: "bildirim notification iste sor",
-        control: toggle("permissions.default.desktop-notification", { get: () => getPref("permissions.default.desktop-notification", 0) === 2, set: v => setPref("permissions.default.desktop-notification", v ? 2 : 0) }) })),
+      row({ id: "notifs", label: "Bildirimler", desc: "Bildirim isteklerini engelle, içeriği gizle, yalnız sekme açıkken bildir: Gizlilik › Bildirimler.", keywords: "bildirim notification iste sor engelle gizle",
+        control: h("a", { class: "btn soft", href: "#gizlilik/notifHide" }, "Bildirim ayarları")  })),
   ];
 }
 
@@ -338,8 +348,32 @@ function ceviri() {
 }
 
 // ---------------------------------------------------------------- Sistem
+// Veri tasarrufu: tahmini bağlantılar ve ön yüklemeler. Açıkken hepsi kapalı (prefs/rigel.js varsayılanı); kapatınca Firefox'un değerleri.
+const SAVER = {
+  "network.prefetch-next": false,
+  "network.dns.disablePrefetch": true,
+  "network.dns.disablePrefetchFromHTTPS": true,
+  "network.predictor.enabled": false,
+  "network.predictor.enable-prefetch": false,
+  "network.http.speculative-parallel-limit": 0,
+  "browser.urlbar.speculativeConnect.enabled": false,
+  "browser.places.speculativeConnect.enabled": false,
+};
+const saverOn = () => Object.entries(SAVER).every(([k, v]) => getPref(k, null) === v);
+const FF_DEFAULTS = {
+  "network.prefetch-next": true, "network.dns.disablePrefetch": false, "network.dns.disablePrefetchFromHTTPS": true,
+  "network.predictor.enabled": true, "network.predictor.enable-prefetch": false, "network.http.speculative-parallel-limit": 6,
+  "browser.urlbar.speculativeConnect.enabled": true, "browser.places.speculativeConnect.enabled": true,
+};
 function sistem() {
   return [
+    card("Ağ",
+      row({ id: "dataSaver", label: "Veri tasarrufu", desc: "Rigel, tıklamadan önce siteye bağlanmaz, adresleri ve bağlantıları önceden çözmez/yüklemez. Kotalı ya da sık kopan bağlantıda gereksiz trafiği keser; sayfa açılışı çok az gecikebilir. Telemetri zaten kapalı.",
+        keywords: "veri tasarrufu kota mobil bağlantı ön yükleme prefetch dns tahmin speculative ağ internet kopma data saver",
+        control: toggle("rigel.dataSaver", {
+          get: saverOn, names: Object.keys(SAVER),
+          set: on => { for (const [k, v] of Object.entries(SAVER)) setPref(k, on ? v : FF_DEFAULTS[k]); },
+        }) })),
     card(null,
       row({ id: "vaapi", label: "Donanımla video çözme (VA-API)", desc: "Ekran kartı videoyu çözer; pil ve işlemci kullanımı düşer. Sürücü sorunlarında kapat.", keywords: "donanım video vaapi gpu hızlandırma ffmpeg codec", restart: true,
         control: toggle("media.ffmpeg.vaapi.enabled") }),
@@ -480,6 +514,7 @@ function iceAktar() {
     card(null,
       row({ id: "import", label: "Başka tarayıcıdan aktar", desc: "Yer imleri, geçmiş, parolalar ve eklentiler. Chrome, Chromium, Brave, Edge, Vivaldi, Opera ve Firefox desteklenir.", keywords: "içe aktar import chrome brave helium edge yer imi geçmiş parola göç migration",
         control: btn("İçe aktarma sihirbazını aç", open, "", "import") }),
+      row({ id: "passwords", label: "Parolaları CSV ile getir", desc: "Bazı tarayıcılar parolalarını sistem anahtarlığında şifreler (ör. Helium, Chromium tabanlılar); Rigel bunları kendisi çözmez. CSV dosyası en güvenli yoldur.", keywords: "parola şifre csv dışa aktar içe aktar password logins aktarılamadı helium chrome", control: passwordImportBlock(), stack: true }),
       row({ id: "helium", label: "Helium kullanıyorsan", desc: "Helium Chromium tabanlıdır. Sihirbazda \"Chromium\" seçeneğini seç; Chromium kurulu değilse Rigel bu seçeneği ~/.config/net.imput.helium klasörüne bağlar.", keywords: "helium chromium net.imput.helium" })),
   ];
 }
@@ -527,7 +562,8 @@ export const SECTIONS = [
   { id: "gizlilik", group: "guvenlik", title: "Gizlilik", icon: "shield", description: "İzleme koruması, güvenli bağlantı, çerezler ve kapanışta temizlik.", build: gizlilik },
   { id: "izinler", group: "guvenlik", title: "Site izinleri", icon: "globe", description: "Sitelere verdiğin ya da engellediğin izinler.", build: izinler },
   { id: "indirmeler", group: "diger", title: "İndirmeler", icon: "download", description: "Dosyaların nereye ineceği.", build: indirmeler },
-  { id: "sistem", group: "diger", title: "Sistem", icon: "cpu", description: "Donanım hızlandırma ve resim içinde resim.", build: sistem },
+  { id: "uygulamalar", group: "diger", title: "Web uygulamaları", icon: "globe", description: "Siteleri ayrı pencerede, masaüstü simgesiyle uygulama gibi aç.", build: uygulamalar },
+  { id: "sistem", group: "diger", title: "Sistem", icon: "cpu", description: "Veri tasarrufu, donanım hızlandırma ve resim içinde resim.", build: sistem },
   { id: "aktar", group: "diger", title: "İçe aktar", icon: "import", description: "Yer imlerini, geçmişi ve parolaları başka tarayıcıdan getir.", build: iceAktar },
   { id: "hakkinda", group: "diger", title: "Hakkında", icon: "info", description: "Sürüm, lisans ve profil bilgisi.", build: hakkinda },
 ];

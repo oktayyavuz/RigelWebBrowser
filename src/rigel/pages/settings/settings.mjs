@@ -66,7 +66,7 @@ function route() {
   renderSection(find(id));
   window.scrollTo(0, 0);
   // #bölüm/bağ: ilgili kartı görünüme getir (ör. studyo/renkler).
-  if (anchor) requestAnimationFrame(() => main.querySelector(`[data-anchor="${CSS.escape(anchor)}"]`)?.scrollIntoView({ block: "start" }));
+  if (anchor) requestAnimationFrame(() => main.querySelector(`[data-anchor="${CSS.escape(anchor)}"], [data-row="${CSS.escape(anchor)}"]`)?.scrollIntoView({ block: "start" }));
 }
 
 search.addEventListener("input", () => (search.value.trim() ? renderSearch(search.value) : route()));

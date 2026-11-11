@@ -318,3 +318,21 @@ main input.time { width: 96px; }
 .swatch.sq { border-radius: 4px; width: 30px; height: 30px; border-color: var(--text); box-shadow: 2px 2px 0 var(--text); }
 .swatch.sq.on { border-color: var(--text); outline: 2px solid var(--text); outline-offset: 2px; }
 .bsw { gap: 12px; flex-wrap: wrap; padding: 2px 4px 6px; }
+
+/* Parola içe aktarma (passwords.mjs) */
+.pw-import { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.pw-help { margin: 0; color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+.pw-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pw-status { margin: 0; font-size: 13px; color: var(--text-dim); }
+.pw-status.bad { color: var(--danger); }
+
+/* Bildirim izinli siteler (notifications.mjs) */
+.nsite { flex-wrap: wrap; row-gap: 6px; }
+.nsite .host { flex: 1 0 100%; font-weight: 600; }
+.nsite .nlbl { display: flex; flex-direction: column; gap: 2px; }
+.nsite .nlbl small { color: var(--text-faint); font-size: 11px; }
+.nsite select.tsel { min-width: 150px; }
+.nsite .iconbtn { margin-left: auto; }
+
+/* Web uygulamaları (webapps.mjs) */
+.app .host small { color: var(--text-faint); }

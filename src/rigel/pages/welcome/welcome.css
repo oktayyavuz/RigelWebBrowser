@@ -391,3 +391,11 @@ h2 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -.4px;
 /* Gerçek tarayıcı simgesi varsa harf kutusu yerine o gösterilir. */
 .tile.img { background: none; box-shadow: none; }
 .tile.img img { width: 32px; height: 32px; object-fit: contain; }
+
+/* Parola içe aktarma (settings/passwords.mjs) */
+.pw-import { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; margin-top: 18px; text-align: left; }
+.pw-help { margin: 0; color: var(--text-faint); font-size: 12.5px; line-height: 1.5; max-width: 62ch; }
+.pw-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pw-actions .btn { height: 36px; padding: 0 14px; font-size: 13px; }
+.pw-status { margin: 0; font-size: 13px; color: var(--text-dim); }
+.pw-status.bad { color: var(--danger, #ef6461); }

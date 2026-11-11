@@ -31,3 +31,9 @@ apply();
 
 // Görünüm stüdyosu (rigel.look): yarıçap, yazı, vurgu vb. değişkenleri sayfaya da yazılır.
 import("chrome://userscripts/content/theme/look.mjs").then(m => m.initPage(document)).catch(e => console.error("[rigel] görünüm", e));
+
+// "Animasyonları azalt" (rigel.reduceMotion): sayfalarda da data-rigel-reduce-motion.
+import("chrome://userscripts/content/theme/reducemotion.mjs").then(m => {
+  const off = m.init(window);
+  window.addEventListener("unload", off, { once: true });
+}).catch(e => console.error("[rigel] hareketi azalt", e));

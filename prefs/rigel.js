@@ -29,6 +29,44 @@ pref("app.shield.optoutstudies.enabled", false);
 pref("browser.newtabpage.activity-stream.feeds.telemetry", false);
 pref("browser.newtabpage.activity-stream.telemetry", false);
 pref("browser.ping-centre.telemetry", false);
+// Glean (FOG) yüklemeleri datareporting.healthreport.uploadEnabled ile kapanır; ek olarak her ping türü ve sunucu da kapalı
+pref("datareporting.usage.uploadEnabled", false);
+pref("toolkit.telemetry.server", "");
+pref("toolkit.telemetry.archive.enabled", false);
+pref("toolkit.telemetry.newProfilePing.enabled", false);
+pref("toolkit.telemetry.updatePing.enabled", false);
+pref("toolkit.telemetry.shutdownPingSender.enabled", false);
+pref("toolkit.telemetry.firstShutdownPing.enabled", false);
+pref("toolkit.telemetry.bhrPing.enabled", false);
+pref("toolkit.telemetry.coverage.opt-out", true);
+pref("toolkit.coverage.opt-out", true);
+pref("toolkit.coverage.endpoint.base", "");
+pref("app.normandy.enabled", false);
+pref("app.normandy.api_url", "");
+pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false);
+pref("browser.newtabpage.activity-stream.telemetry.structuredIngestion.endpoint", "");
+
+// Veri tasarrufu: tahmini bağlantılar ve ön yüklemeler kapalı (Ayarlar › Sistem › Veri tasarrufu açıp kapatır).
+// Sayfa açılışını çok az yavaşlatır, kotalı/kopan bağlantıda gereksiz trafiği keser.
+pref("network.prefetch-next", false);
+pref("network.dns.disablePrefetch", true);
+pref("network.dns.disablePrefetchFromHTTPS", true);
+pref("network.predictor.enabled", false);
+pref("network.predictor.enable-prefetch", false);
+pref("network.http.speculative-parallel-limit", 0);
+pref("browser.urlbar.speculativeConnect.enabled", false);
+pref("browser.places.speculativeConnect.enabled", false);
+
+// Bildirim gizliliği (notifications.sys.mjs): içeriği gizle / yalnız sitenin sekmesi açıkken göster; site başına değerler JSON
+pref("rigel.notifications.hideContent", false);
+pref("rigel.notifications.onlyWithTab", false);
+pref("rigel.notifications.sites", "{}");
+
+// Web uygulamaları: Firefox'un yerleşik "Taskbar Tabs" özelliği (Uygulama olarak kur; webapps/api.mjs)
+pref("browser.taskbarTabs.enabled", true);
+
+// Animasyonları azalt: auto (sistemi izle) | on | off
+pref("rigel.reduceMotion", "auto");
 
 // Gizlilik
 pref("privacy.globalprivacycontrol.enabled", true);
