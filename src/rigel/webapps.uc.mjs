@@ -12,9 +12,8 @@ const root = document.documentElement;
 const api = () => import(BASE + "webapps/api.mjs");
 const toast = (text, opts) => import(BASE + "commands/ui.mjs").then(m => m.toast(window, text, opts)).catch(() => {});
 
-async function install() {
+async function install(tab = window.gBrowser.selectedTab) {
   const { install: doInstall, whyNot } = await api();
-  const tab = window.gBrowser.selectedTab;
   const why = whyNot(tab);
   if (why) return toast(why, { error: true });
   try {
@@ -29,8 +28,25 @@ async function install() {
   }
 }
 
+/** Uygulama olarak kurulabilecek açık sekmeler (alan adı başına bir, son kullanılan önce). */
+async function candidates() {
+  const { whyNot } = await api();
+  const seen = new Set();
+  return [...window.gBrowser.tabs]
+    .filter(t => !t.closing && !whyNot(t))
+    .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))
+    .filter(t => {
+      const host = t.linkedBrowser.currentURI.host;
+      if (seen.has(host)) return false;
+      seen.add(host);
+      return true;
+    })
+    .map(t => ({ tab: t, title: t.label, host: t.linkedBrowser.currentURI.host.replace(/^www\./, ""), icon: t.getAttribute("image") || "" }));
+}
+
 Rigel.webapps = {
   install,
+  candidates,
   notice: text => toast(text, { error: false }),
   eject: async () => (await import("resource:///modules/taskbartabs/TaskbarTabs.sys.mjs")).TaskbarTabs.ejectWindow(window),
 };
