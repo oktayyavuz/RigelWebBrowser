@@ -388,12 +388,14 @@ tab-group[hidden] {
     padding: 0 !important;
     margin-block: 4px 1px !important;
   }
+  /* Uzun ad: tek satır, sonu üç nokta (blok + satır içi nokta; flex kapsayıcıda metin kırpılamaz) */
   .tab-group-label {
     appearance: none !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 9px;
+    display: block !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    line-height: 30px !important;
     width: 100% !important;
     max-width: none !important;
     min-height: 30px !important;
@@ -410,7 +412,10 @@ tab-group[hidden] {
   }
   .tab-group-label::before {
     content: "";
-    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: 9px;
+    margin-top: -2px;
     width: 10px;
     height: 10px;
     border-radius: 3px;
@@ -444,6 +449,10 @@ tab-group[hidden] {
     border-radius: 8px !important;
     font: 600 12px/1.4 var(--font) !important;
     outline: none !important;
+    max-width: 16em !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
   }
   &[collapsed] .tab-group-label {
     background: transparent !important;

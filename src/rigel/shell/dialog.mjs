@@ -6,7 +6,7 @@
 //   Rigel.dialog.form({ title, message, okLabel, fields: [...] })                           → Promise<{ [anahtar]: değer } | null>
 //
 // pick/seçenekler: ["🪐", "💼"] ya da [{ value, label?, title? }]. `custom: true` (varsayılan) bir "başka simge"
-// kutusu ekler. form alanları: { key, type: "text" | "pick", label, value, placeholder, required, options, columns, custom }.
+// kutusu ekler. form alanları: { key, type: "text" | "pick", label, value, placeholder, required, maxlength, options, columns, custom }.
 // Esc / dışarı tık: iptal (null / false). Enter: onay. Tab odağı kartın içinde döner. Aynı anda tek kutu
 // açılır, ötekiler sıraya girer. Renkler yalnız tema belirteçlerinden (shell/dialog.css).
 
@@ -59,7 +59,7 @@ function createDialog(win) {
     if (f.type === "pick") return buildPick(f, submit);
     const input = el(doc, "input", {
       type: "text", class: "rgl-dlg-input", spellcheck: "false", autocomplete: "off",
-      placeholder: f.placeholder ?? "", value: f.value ?? "",
+      placeholder: f.placeholder ?? "", value: f.value ?? "", maxlength: f.maxlength ?? null,
     });
     const node = el(doc, "label", { class: "rgl-dlg-field" },
       f.label ? el(doc, "span", { class: "rgl-dlg-lbl", text: f.label }) : null, input);

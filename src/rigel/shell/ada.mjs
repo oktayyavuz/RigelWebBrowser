@@ -4,12 +4,16 @@
 
 import {
   Disposer, adoptNavBarTools, bindTab, clusterTabs, containerOf, el, favicon, groupChip, groupLabelsOn, icon, isNewTabSpec, isPrivate,
-  liveTabs, logo, navButtons, openAddress, tabLabel, tabUri, toggleTabsDrawer, uriParts, watchTabs, windowButtons, doCmd,
+  liveTabs, logo, navButtons, openAddress, reducedMotion, tabLabel, tabUri, toggleTabsDrawer, uriParts, watchTabs, windowButtons, doCmd,
 } from "./common.mjs";
 import { shownHost } from "./urlsimple.mjs";
 import { enableTabDnD } from "./tabdnd.mjs";
+import { createHoverCard } from "./hovercard.mjs";
 
-const MAX_STARS = 14;
+// Şeridin kenarlarındaki soluk geçiş genişliği; seçili sekme bu payın içine girmeyecek biçimde görünür tutulur.
+const FADE = 26;
+// Bu sayıda ya da daha çok sekmede ada daralıp şeride yer açar.
+const CROWDED_AT = 9;
 
 export function init(win) {
   const doc = win.document;
@@ -18,6 +22,7 @@ export function init(win) {
   const priv = isPrivate(win);
 
   const stars = el(doc, "div", { class: "rigel-stars", role: "tablist" });
+  const tail = el(doc, "div", { class: "rigel-tail" });
   const identity = el(doc, "button", {
     class: "rigel-identity", title: "Ara ya da adres yaz (Ctrl+L)",
     onclick: () => openAddress(win),
@@ -25,7 +30,7 @@ export function init(win) {
   const island = el(doc, "div", { class: "rigel-island" }, navButtons(win, d, "rigel-nb"), identity);
   const tools = el(doc, "div", { class: "rigel-tools" });
   const bar = el(doc, "div", { id: "rigel-ada", class: "rigel-bar" },
-    el(doc, "div", { class: "rigel-left" }, logo(doc, 20), stars),
+    el(doc, "div", { class: "rigel-left" }, logo(doc, 20), stars, tail),
     island,
     el(doc, "div", { class: "rigel-right" },
       tools,
@@ -75,7 +80,12 @@ export function init(win) {
   const addBtn = el(doc, "button", {
     class: "rigel-add", title: "Yeni sekme (Ctrl+T)", onclick: () => doCmd(doc, "cmd_newNavigatorTab"),
   }, icon(doc, "plus", 15));
-  const moreBtn = el(doc, "button", { class: "rigel-more", title: "Tüm sekmeler", onclick: e => toggleTabsDrawer(win, e) });
+  // "Tüm sekmeler": şeridin dışında, sağda hep görünür; sayaç sekme sayısını verir. Izgara yoksa çekmece açılır.
+  const allCount = el(doc, "span", { class: "rigel-allcount" });
+  const allBtn = el(doc, "button", {
+    class: "rigel-more rigel-allbtn", title: "Tüm sekmeler (yazarak ara)",
+    onclick: e => (win.Rigel?.tabGrid ? win.Rigel.tabGrid.toggle(e) : toggleTabsDrawer(win, e)),
+  }, icon(doc, "grid", 14), allCount);
   // Saklanan gruplar varsa şeritte bir "Gruplar" düğmesi durur: kapanan gruplar buradan geri açılır.
   const groupsBtn = el(doc, "button", {
     class: "rigel-more rigel-groupsbtn", onclick: e => win.Rigel?.groups?.savedMenu?.(e),
@@ -84,8 +94,88 @@ export function init(win) {
   groupsBtn.append(groupsCount);
   const pinSep = el(doc, "span", { class: "rigel-pinsep" });
   const left = bar.querySelector(".rigel-left");
+  tail.append(addBtn, allBtn, groupsBtn);
   let firstRender = true;
   let schedule = () => {};
+
+  // --- Yatay kaydırma: tekerlek yatay kaydırır, kenarlarda soluk geçiş, seçili sekme hep görünür -------------
+  const smooth = () => (reducedMotion(win) ? "auto" : "smooth");
+  let wheelTarget = 0;
+  let wheelAt = 0;
+  d.on(stars, "wheel", e => {
+    if (e.ctrlKey || e.metaKey) return;
+    const max = stars.scrollWidth - stars.clientWidth;
+    if (max <= 1) return;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!delta) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? stars.clientWidth * 0.85 : 1;
+    const now = Date.now();
+    const base = now - wheelAt < 350 ? wheelTarget : stars.scrollLeft;
+    wheelTarget = Math.max(0, Math.min(max, Math.round(base + delta * unit)));
+    wheelAt = now;
+    stars.scrollTo({ left: wheelTarget, behavior: smooth() });
+  }, { passive: false });
+
+  let fadeRaf = 0;
+  const syncFades = () => {
+    fadeRaf = 0;
+    const max = stars.scrollWidth - stars.clientWidth;
+    const l = stars.scrollLeft > 1;
+    const r = max > 1 && stars.scrollLeft < max - 1;
+    stars.classList.toggle("fade-l", l);
+    stars.classList.toggle("fade-r", r);
+    stars.classList.toggle("scrolls", max > 1);
+  };
+  const queueFades = () => {
+    if (!fadeRaf) fadeRaf = win.requestAnimationFrame(syncFades);
+  };
+  d.on(stars, "scroll", queueFades, { passive: true });
+  d.add(() => win.cancelAnimationFrame(fadeRaf));
+
+  // Sürüklerken kenara yaklaşınca şerit kayar.
+  let dragScroll = 0;
+  d.on(stars, "dragover", e => {
+    const r = stars.getBoundingClientRect();
+    const dx = e.clientX < r.left + 40 ? -1 : e.clientX > r.right - 40 ? 1 : 0;
+    win.clearInterval(dragScroll);
+    dragScroll = dx ? win.setInterval(() => { stars.scrollLeft += dx * 14; }, 16) : 0;
+  });
+  for (const ev of ["dragleave", "drop", "dragend"]) d.on(stars, ev, () => { win.clearInterval(dragScroll); dragScroll = 0; });
+  d.add(() => win.clearInterval(dragScroll));
+
+  /** Etkin sekmeyi (daraltılmış grupta grup çipini) kaydırmadan görünür alana alır. offsetLeft dönüşümlerden etkilenmez. */
+  const revealSelected = instant => {
+    const tab = gBrowser.selectedTab;
+    const node = tab?.group?.collapsed ? chips$.get(tab.group)?.chip : stars$.get(tab);
+    if (!node || node.parentNode !== stars) return;
+    const view = stars.clientWidth;
+    const from = node.offsetLeft;
+    const to = from + node.offsetWidth;
+    const left = stars.scrollLeft;
+    let want = left;
+    if (from < left + FADE) want = from - FADE;
+    else if (to > left + view - FADE) want = to - view + FADE;
+    want = Math.max(0, Math.min(stars.scrollWidth - view, Math.round(want)));
+    if (want !== Math.round(left)) stars.scrollTo({ left: want, behavior: instant ? "auto" : smooth() });
+  };
+  let lastSel = null;
+
+  // --- Üstüne gelince önizleme kartı ------------------------------------------------------------------
+  const hover = createHoverCard(win, d, {
+    anchorBottom: () => bar.getBoundingClientRect().bottom,
+    lines: tab => {
+      const out = [];
+      if (tab.hasAttribute("muted")) out.push("Sessize alındı");
+      else if (tab.hasAttribute("soundplaying")) out.push("Ses çalıyor");
+      if (tab.pinned) out.push("Sabitlenmiş");
+      if (tab.hasAttribute("pending") || tab.hasAttribute("discarded")) out.push("Uyuyor");
+      const c = containerOf(win, tab);
+      if (c) out.push(c.label);
+      return out;
+    },
+  });
+  d.on(stars, "scroll", () => hover.hide(), { passive: true });
 
   const favKey = tab => {
     const spec = tabUri(tab)?.spec ?? "";
@@ -135,7 +225,8 @@ export function init(win) {
 
   const updateStar = (star, tab) => {
     star.tab = tab;
-    star.title = tooltip(tab);
+    // Yerel ipucu yok: önizleme kartı (hovercard.mjs) aynı bilgiyi verir.
+    star.setAttribute("aria-label", tooltip(tab).replace(/\n/g, ", "));
     star.setAttribute("aria-selected", String(tab.selected));
     star.classList.toggle("on", tab.selected);
     star.classList.toggle("loading", tab.hasAttribute("busy"));
@@ -167,10 +258,12 @@ export function init(win) {
     star.addEventListener("mouseenter", () => {
       hovered = star.tab;
       renderIsland();
+      if (star.tab) hover.enter(star, star.tab);
     });
     star.addEventListener("mouseleave", () => {
       hovered = null;
       renderIsland();
+      hover.leave(star);
     });
     updateStar(star, tab);
     if (!firstRender) star.classList.add("entering");
@@ -182,7 +275,8 @@ export function init(win) {
 
   const chipFor = (c, take) => {
     const hasSel = c.tabs.some(t => t.selected);
-    const sig = [c.group.label, c.group.color, c.tabs.length, !!c.group.collapsed, hasSel, groupLabelsOn(), !take.length].join("|");
+    const sig = [c.group.label, c.group.color, c.tabs.length, !!c.group.collapsed, hasSel, groupLabelsOn(), !take.length,
+      !!win.Rigel?.groups?.isPinned?.(c.group)].join("|");
     const hit = chips$.get(c.group);
     if (hit?.sig === sig) return hit.chip;
     const chip = groupChip(win, c.group, c.tabs.length, { hasSelected: hasSel });
@@ -193,6 +287,10 @@ export function init(win) {
   };
 
   const leave = node => {
+    if (reducedMotion(win)) {
+      node.remove();
+      return;
+    }
     node.tab = null;
     node.classList.remove("entering");
     node.classList.add("leaving");
@@ -227,73 +325,53 @@ export function init(win) {
     }
   };
 
-  const build = cap => {
+  const build = () => {
     const tabs = liveTabs(gBrowser);
     const nodes = [];
-    let shown = 0;
-    let hiddenTabs = 0;
     for (const c of clusterTabs(tabs)) {
-      const hasSel = c.group ? c.tabs.some(t => t.selected) : c.tab.selected;
-      // Sığmayan sekmeler "+N" olur; etkin sekme her zaman görünür kalır.
-      if (shown >= cap && !hasSel) {
-        hiddenTabs += c.group ? c.tabs.length : 1;
-        continue;
-      }
       if (!c.group) {
         nodes.push(makeStar(c.tab));
-        shown++;
         // Sabitlenmişler grubunun sonunu ince bir çizgi ayırır.
         const next = tabs[tabs.indexOf(c.tab) + 1];
         if (c.tab.pinned && next && !next.pinned) nodes.push(pinSep);
         continue;
       }
       // Grup: renkli kapsül. Düz kalır (sürükle-bırak çocukları doğrudan tarar): çip + üyeler, sınıflarla birleşir.
-      // Daraltılmışsa yalnız çip (etkin sekme grubun içindeyse o da görünür, Firefox gibi).
-      const members = c.group.collapsed ? c.tabs.filter(t => t.selected) : c.tabs;
-      const room = cap - shown;
-      let take = shown >= cap ? members.filter(t => t.selected) : members.slice(0, Math.max(1, room));
-      if (shown < cap && !take.some(t => t.selected) && hasSel && !c.group.collapsed) take = [...take.slice(0, -1), c.tabs.find(t => t.selected)];
-      hiddenTabs += c.group.collapsed ? 0 : members.length - take.length;
-      nodes.push(chipFor(c, take));
-      take.forEach((tab, i) => {
+      // Daraltılmış grup tek çip olur; etkin sekme içindeyse çip vurgulanır.
+      const members = c.group.collapsed ? [] : c.tabs;
+      nodes.push(chipFor(c, members));
+      members.forEach((tab, i) => {
         const star = makeStar(tab);
         star.classList.add("gm");
-        star.classList.toggle("ge", i === take.length - 1);
+        star.classList.toggle("ge", i === members.length - 1);
         nodes.push(star);
       });
-      shown += take.length;
     }
     // gm/ge yalnız grup üyelerinde kalsın (sekme gruptan çıkınca düğüm yeniden kullanılır).
     for (const n of nodes) {
       if (n.classList.contains("rigel-star") && !n.tab?.group) n.classList.remove("gm", "ge");
     }
-    if (hiddenTabs > 0) {
-      moreBtn.textContent = `+${hiddenTabs}`;
-      moreBtn.title = `Tüm sekmeler (${hiddenTabs} sekme daha)`;
-      nodes.push(moreBtn);
-    }
     const kept = win.Rigel?.groups?.saved?.().length ?? 0;
+    groupsBtn.hidden = !kept;
     if (kept) {
       groupsCount.textContent = String(kept);
       groupsBtn.title = `Gruplar: ${kept} saklanan grup`;
-      nodes.push(groupsBtn);
     }
-    nodes.push(addBtn);
+    allCount.textContent = String(tabs.length);
+    // Çok sekmede şerit genişler: ada daralır ve sağa kayar (eşik sabit; sığma durumuna bağlı olmadığı için salınım yok).
+    bar.toggleAttribute("data-crowded", tabs.length >= CROWDED_AT);
     return nodes;
   };
 
-  // Şeride kaç sekme sığar: ilk tahmin genişlikten, sonra taşma kalmayana dek azaltılır.
+  // Tüm sekmeler şeritte durur ve kaydırılır: ölçüp yeniden çizme döngüsü yok, sığmayanlar için "+N" yok.
   const render = () => {
-    const avail = left.getBoundingClientRect().right - stars.getBoundingClientRect().left - 12;
-    let cap = avail > 0 ? Math.max(3, Math.min(MAX_STARS, Math.floor(avail / 30))) : MAX_STARS;
-    for (let tries = 0; ; tries++) {
-      reconcile(build(cap));
-      const edge = stars.getBoundingClientRect().right + 0.5;
-      const over = [...stars.children].some(n => !n.classList.contains("leaving") && n.getBoundingClientRect().right > edge);
-      if (!over || cap <= 3 || tries > 8) break;
-      cap--;
-    }
-    for (const [g, v] of chips$) if (!g.isConnected) chips$.delete(g);
+    reconcile(build());
+    for (const [g] of chips$) if (!g.isConnected) chips$.delete(g);
+    const sel = gBrowser.selectedTab;
+    const selChanged = sel !== lastSel;
+    lastSel = sel;
+    if (selChanged) revealSelected(firstRender);
+    queueFades();
     firstRender = false;
     renderIsland();
   };

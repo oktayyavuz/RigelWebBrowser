@@ -3,6 +3,7 @@
 import { el } from "../commands/ui.mjs";
 import { createTabsPanel } from "./tabs.mjs";
 import { createDownloadsPanel } from "./downloads.mjs";
+import { createTabGrid } from "./tabgrid.mjs";
 
 export function createDrawers(win) {
   const doc = win.document;
@@ -49,5 +50,8 @@ export function createDrawers(win) {
   const toggle = (name) => (current === name ? close() : open(name));
   const api = { open, close, toggle, current: () => current, isOpen: () => !!current };
   build();
+  // Ada şeridinin altındaki "Tüm sekmeler" ızgarası çekmeceyle aynı yerde kurulur (Rigel.tabGrid).
+  win.Rigel ??= {};
+  win.Rigel.tabGrid = createTabGrid(win);
   return api;
 }

@@ -8,12 +8,17 @@
 //
 // API: Rigel.groups = { colors, list, create, edit, addTo, removeFrom, toggle, collapse, ungroup, close, remove,
 //                       moveToSpace, menu(olay, grup), addMenu(olay, sekmeler), saved(), openSaved(id),
-//                       forgetSaved(id), savedMenu(olay), nativeStrip }
-// Tercihler: rigel.groups.showLabels (varsayılan true), rigel.groups.collapseOnSwitch (varsayılan false).
+//                       forgetSaved(id), savedMenu(olay), nativeStrip, isPinned, pin, unpin, move, groupByDomain }
+// Tercihler: rigel.groups.showLabels (varsayılan true), rigel.groups.collapseOnSwitch (varsayılan false),
+// rigel.groups.pinned (sabit grupların kimlikleri, JSON dizi: şeritte sabit sekmelerin hemen ardında durur).
 
 import { toast } from "./util.mjs";
-import { GROUP_COLORS, GROUP_PREFS, el, groupName, icon } from "../shell/common.mjs";
+import { GROUP_COLORS, GROUP_PREFS, el, groupName, icon, liveTabs, clusterTabs } from "../shell/common.mjs";
 import { getDialog } from "../shell/dialog.mjs";
+import { watchDuplicates } from "../shell/dupes.mjs";
+
+const NAME_MAX = 40;
+const PINNED_PREF = "rigel.groups.pinned";
 
 const NATIVE_ITEMS = ["context_moveTabToNewGroup", "context_moveTabToGroup", "context_ungroupTab",
   "context_moveSplitViewToNewGroup", "context_ungroupSplitView"];
@@ -31,6 +36,7 @@ export function init(win) {
   const def = P.getDefaultBranch("");
   def.setBoolPref(GROUP_PREFS.labels, true);
   def.setBoolPref(GROUP_PREFS.collapseOnSwitch, false);
+  def.setStringPref(PINNED_PREF, "[]");
 
   const groups = () => (gBrowser.tabGroups ?? []).filter(g => !g.hidden);
   const sel = () => gBrowser.selectedTab;
@@ -70,7 +76,7 @@ export function init(win) {
       title: "Yeni grup", okLabel: "Oluştur",
       message: tabs.length > 1 ? `${tabs.length} sekme gruplanacak` : undefined,
       fields: [
-        { key: "name", type: "text", label: "Ad", placeholder: "ör. İş, Okuma listesi" },
+        { key: "name", type: "text", label: "Ad", placeholder: "ör. İş, Okuma listesi", maxlength: NAME_MAX },
         colorField(nextColor()),
       ],
     });
@@ -78,7 +84,7 @@ export function init(win) {
     // Kutu açıkken sekmeler değişmiş olabilir.
     const live = tabs.filter(t => t.isConnected && !t.closing && !t.pinned);
     if (!live.length) return null;
-    const g = gBrowser.addTabGroup(live, { insertBefore: live[0], label: r.name, color: r.color });
+    const g = gBrowser.addTabGroup(live, { insertBefore: live[0], label: r.name.slice(0, NAME_MAX), color: r.color });
     changed();
     return g;
   }
@@ -92,7 +98,7 @@ export function init(win) {
     if (!group?.isConnected) return false;
     const list = spaces()?.list?.() ?? [];
     const fields = [
-      { key: "name", type: "text", label: "Ad", value: group.label ?? "", placeholder: "Grup adı" },
+      { key: "name", type: "text", label: "Ad", value: group.label ?? "", placeholder: "Grup adı", maxlength: NAME_MAX },
       colorField(group.color),
     ];
     const curSpace = spaceOfGroup(group);
@@ -104,7 +110,8 @@ export function init(win) {
     }
     const r = await dlg().form({ title: "Grubu düzenle", okLabel: "Kaydet", fields });
     if (!r || !group.isConnected) return false;
-    if (r.name !== (group.label ?? "")) group.label = r.name;
+    const name = r.name.slice(0, NAME_MAX);
+    if (name !== (group.label ?? "")) group.label = name;
     if (r.color && r.color !== group.color) group.color = r.color;
     if (r.space && curSpace && r.space !== curSpace) spaces()?.moveGroup?.(group, r.space);
     changed();
@@ -134,6 +141,146 @@ export function init(win) {
     else for (const t of [...group.tabs]) gBrowser.ungroupTab(t);
     changed();
   }
+  // --- Sabit gruplar ve sıra ----------------------------------------------------------
+  // Sabit grup şeritte sabit sekmelerin hemen ardında durur; sürüklenip başka yere bırakılsa da geri döner.
+  const pinnedIds = () => {
+    try {
+      const v = JSON.parse(P.getStringPref(PINNED_PREF, "[]"));
+      return new Set(Array.isArray(v) ? v.map(String) : []);
+    } catch {
+      return new Set();
+    }
+  };
+  const savePinned = set => {
+    const alive = new Set((gBrowser.tabGroups ?? []).map(g => String(g.id)));
+    P.setStringPref(PINNED_PREF, JSON.stringify([...set].filter(id => alive.has(id))));
+  };
+  const isPinned = g => !!g && pinnedIds().has(String(g.id));
+  let placing = false;
+  function placePinned() {
+    if (placing || win.closed || gBrowser._windowIsClosing) return;
+    const ids = pinnedIds();
+    if (!ids.size) return;
+    const pg = (gBrowser.tabGroups ?? []).filter(g => g.isConnected && ids.has(String(g.id)));
+    if (!pg.length) return;
+    const pc = gBrowser.pinnedTabCount;
+    const want = new Set(pg.flatMap(g => [...g.tabs]));
+    const head = new Set(gBrowser.tabs.slice(pc, pc + want.size));
+    if (head.size === want.size && [...want].every(t => head.has(t))) return;
+    placing = true;
+    try {
+      for (const g of [...pg].reverse()) {
+        const first = gBrowser.tabs[pc];
+        const target = first?.group ?? first;
+        if (target && target !== g) gBrowser.moveTabBefore(g, target);
+      }
+    } catch (e) {
+      console.error("Rigel: sabit gruplar yerleştirilemedi", e);
+    } finally {
+      placing = false;
+    }
+  }
+  let placeTimer = 0;
+  const placeLater = () => {
+    if (placeTimer) return;
+    placeTimer = win.setTimeout(() => {
+      placeTimer = 0;
+      placePinned();
+    }, 140);
+  };
+  function pin(group) {
+    if (!group?.isConnected) return;
+    const ids = pinnedIds();
+    ids.add(String(group.id));
+    savePinned(ids);
+    placePinned();
+    changed();
+  }
+  function unpin(group) {
+    if (!group) return;
+    const ids = pinnedIds();
+    ids.delete(String(group.id));
+    savePinned(ids);
+    changed();
+  }
+  const togglePin = g => (isPinned(g) ? unpin(g) : pin(g));
+
+  /** Üst düzey birimler (sabit olmayan sekmeler ve gruplar), şeritte göründüğü sırayla. */
+  const units = () => clusterTabs(liveTabs(gBrowser).filter(t => !t.pinned)).map(c => ({ group: c.group ?? null, el: c.group ?? c.tab }));
+  /** Grubu aynı havuzda (sabit gruplar ayrı, diğerleri ayrı) taşır: "start" | "end" | "left" | "right". */
+  function moveGroup(group, how) {
+    if (!group?.isConnected) return false;
+    const mine = isPinned(group);
+    const pool = units().filter(u => !!(u.group && isPinned(u.group)) === mine);
+    const i = pool.findIndex(u => u.group === group);
+    if (i < 0) return false;
+    let target = null;
+    let before = true;
+    if (how === "start" && i > 0) target = pool[0];
+    else if (how === "left" && i > 0) target = pool[i - 1];
+    else if (how === "end" && i < pool.length - 1) {
+      target = pool.at(-1);
+      before = false;
+    } else if (how === "right" && i < pool.length - 1) {
+      target = pool[i + 1];
+      before = false;
+    }
+    if (!target) return false;
+    if (before) gBrowser.moveTabBefore(group, target.el);
+    else gBrowser.moveTabAfter(group, target.el);
+    changed();
+    return true;
+  }
+  const canMove = (group, how) => {
+    const mine = isPinned(group);
+    const pool = units().filter(u => !!(u.group && isPinned(u.group)) === mine);
+    const i = pool.findIndex(u => u.group === group);
+    if (i < 0) return false;
+    return how === "start" || how === "left" ? i > 0 : i < pool.length - 1;
+  };
+
+  // --- Alan adına göre grupla ---------------------------------------------------------
+  const siteName = host => {
+    try {
+      const base = Services.eTLD.getBaseDomainFromHost(host);
+      const suffix = Services.eTLD.getPublicSuffixFromHost(host);
+      return (base.slice(0, base.length - suffix.length - 1) || base).slice(0, NAME_MAX);
+    } catch {
+      return host.replace(/^www\./, "").slice(0, NAME_MAX);
+    }
+  };
+  function groupByDomain() {
+    const by = new Map();
+    for (const t of liveTabs(gBrowser)) {
+      if (t.pinned || t.group) continue;
+      const uri = t.linkedBrowser?.currentURI;
+      if (!uri || !/^https?$/.test(uri.scheme)) continue;
+      let key = "";
+      try {
+        key = Services.eTLD.getBaseDomain(uri);
+      } catch {
+        key = uri.host;
+      }
+      if (!key) continue;
+      if (!by.has(key)) by.set(key, { name: siteName(uri.host), tabs: [] });
+      by.get(key).tabs.push(t);
+    }
+    let made = 0;
+    for (const { name, tabs } of by.values()) {
+      if (tabs.length < 2) continue;
+      const same = groups().find(g => g.label === name);
+      if (same) {
+        for (const t of tabs) gBrowser.moveTabToExistingGroup(t, same);
+      } else {
+        gBrowser.addTabGroup(tabs, { insertBefore: tabs[0], label: name, color: nextColor() });
+      }
+      made++;
+    }
+    toast(win, made ? `${made} alan adı grubu oluşturuldu` : "Aynı alan adından en az 2 sekme gerekli");
+    changed();
+    return made;
+  }
+
   // --- Saklanan gruplar --------------------------------------------------------------
   const SS = () => win.SessionStore;
   const privateWin = win.PrivateBrowsingUtils?.isWindowPrivate?.(win) ?? root.hasAttribute("privatebrowsingmode");
@@ -246,11 +393,11 @@ export function init(win) {
       if (it.sep) {
         m.append(el(doc, "span", { class: "sep" }));
       } else if (it.header) {
-        m.append(el(doc, "div", { class: "ghd", "data-rigel-group": it.color || "" },
+        m.append(el(doc, "div", { class: "ghd", "data-rigel-group": it.color || "", title: it.title ?? it.header },
           el(doc, "span", { class: "gdot" }), el(doc, "span", { class: "l", text: it.header })));
       } else {
         m.append(el(doc, "button", {
-          role: "menuitem", class: it.danger ? "danger" : "",
+          role: "menuitem", class: it.danger ? "danger" : "", title: it.label,
           onclick: e => {
             e.stopPropagation();
             closeMenu();
@@ -279,7 +426,7 @@ export function init(win) {
     if (!group?.isConnected) return;
     const n = (group.tabs ?? []).length;
     const addable = groupable().filter(t => t.group !== group);
-    const items = [{ header: `${groupName(group)} · ${n} sekme`, color: group.color }];
+    const items = [{ header: `${groupName(group)} · ${n} sekme`, title: groupName(group), color: group.color }];
     items.push({ label: "Düzenle…", icon: "edit", run: () => editGroup(group) });
     items.push({
       label: group.collapsed ? "Genişlet" : "Daralt", icon: "chevron",
@@ -290,6 +437,11 @@ export function init(win) {
         label: addable.length > 1 ? `${addable.length} seçili sekmeyi ekle` : "Etkin sekmeyi gruba ekle",
         icon: "plus", run: () => addTo(group, addable),
       });
+    }
+    items.push({ sep: true });
+    items.push({ label: isPinned(group) ? "Grup sabitlemesini kaldır" : "Grubu sabitle", icon: "pin", run: () => togglePin(group) });
+    for (const [how, label, ic] of [["start", "Başa taşı", "toStart"], ["end", "Sona taşı", "toEnd"], ["left", "Sola taşı", "back"], ["right", "Sağa taşı", "forward"]]) {
+      if (canMove(group, how)) items.push({ label, icon: ic, run: () => moveGroup(group, how) });
     }
     items.push({ sep: true });
     items.push({ label: "Grubu dağıt", icon: "ungroup", run: () => ungroup(group) });
@@ -325,7 +477,9 @@ export function init(win) {
       items.push({ sep: true });
       items.push({ label: "Saklanan bir grubu sil…", icon: "close", danger: true, run: () => forgetMenu(event) });
     }
-    if (!items.length) items.push({ header: "Henüz grup yok" });
+    if (items.length) items.push({ sep: true });
+    items.push({ label: "Alan adına göre grupla", icon: "folder", run: groupByDomain });
+    if (!open.length && !kept.length) items.unshift({ header: "Henüz grup yok" });
     popMenu(event, items);
   }
   function forgetMenu(event) {
@@ -424,6 +578,19 @@ export function init(win) {
       { id: "zen.group.ungroupAll", label: "Grubu dağıt", sub: "sekmeler açık kalır", icon: "folder", when: () => !!sel()?.group, run: () => ungroup(sel()?.group) },
       { id: "zen.group.close", label: "Grubu kapat ve sakla", sub: "sonra Gruplar'dan geri açılır", icon: "folder", when: () => !!sel()?.group, run: () => closeGroup(sel()?.group) },
       { id: "zen.group.delete", label: "Grubu sil", sub: "sekmeleri kapatır, saklamaz", icon: "folder", when: () => !!sel()?.group, run: () => removeGroup(sel()?.group) },
+      {
+        id: "zen.group.byDomain", label: "Alan adına göre grupla", sub: "gruplanmamış sekmeler, en az 2'şer",
+        icon: "folder", when: () => liveTabs(gBrowser).some(t => !t.pinned && !t.group), run: groupByDomain,
+      },
+      {
+        id: "zen.group.pin", label: () => (isPinned(sel()?.group) ? "Grup sabitlemesini kaldır" : "Grubu sabitle"),
+        sub: "şeritte sabit sekmelerin ardında kalır", icon: "folder", when: () => !!sel()?.group, run: () => togglePin(sel()?.group),
+      },
+      { id: "zen.group.moveStart", label: "Grubu başa taşı", icon: "folder", when: () => !!sel()?.group && canMove(sel().group, "start"), run: () => moveGroup(sel()?.group, "start") },
+      { id: "zen.group.moveEnd", label: "Grubu sona taşı", icon: "folder", when: () => !!sel()?.group && canMove(sel().group, "end"), run: () => moveGroup(sel()?.group, "end") },
+      { id: "zen.group.moveLeft", label: "Grubu sola taşı", icon: "folder", when: () => !!sel()?.group && canMove(sel().group, "left"), run: () => moveGroup(sel()?.group, "left") },
+      { id: "zen.group.moveRight", label: "Grubu sağa taşı", icon: "folder", when: () => !!sel()?.group && canMove(sel().group, "right"), run: () => moveGroup(sel()?.group, "right") },
+      { id: "zen.tabs.grid", label: "Tüm sekmeler (ızgara)", sub: "yazarak süz, oklarla gez", icon: "folder", run: () => win.Rigel?.tabGrid?.toggle() },
       { id: "zen.group.menu", label: "Gruplar", sub: "açık ve saklanan gruplar", icon: "folder", run: () => savedMenu(null) },
       {
         id: "zen.group.collapseAll", label: "Tüm grupları daralt", icon: "folder",
@@ -487,12 +654,17 @@ export function init(win) {
     }, 50);
   };
   for (const ev of ["TabGroupCreate", "TabGroupRemoved", "TabGroupSaved"]) on(win, ev, later);
+  for (const ev of ["TabMove", "TabPinned", "TabUnpinned", "TabOpen", "TabGrouped", "TabUngrouped"]) on(gBrowser.tabContainer, ev, placeLater);
+  for (const ev of ["TabGroupMoved", "TabGroupCreate", "TabGroupRemoved"]) on(win, ev, placeLater);
+  // Oturum geri yüklendikten sonra sabit gruplar yerine otursun.
+  win.setTimeout(placePinned, 1500);
+  const stopDupes = watchDuplicates(win);
 
   win.Rigel ??= {};
   const api = {
     colors: GROUP_COLORS, list: () => groups(), create: newGroup, edit: editGroup, addTo, removeFrom, toggle, collapse,
     ungroup, close: closeGroup, remove: removeGroup, moveToSpace, menu: groupMenu, addMenu, nativeStrip: stripVisible, changed,
-    saved, openSaved, forgetSaved, savedMenu,
+    saved, openSaved, forgetSaved, savedMenu, isPinned, pin, unpin, move: moveGroup, groupByDomain, nameMax: NAME_MAX,
   };
   win.Rigel.groups = api;
 
@@ -504,6 +676,8 @@ export function init(win) {
     },
     destroy() {
       closeMenu();
+      stopDupes();
+      win.clearTimeout(placeTimer);
       for (const off of listeners.splice(0)) off();
       if (win.Rigel?.groups === api) delete win.Rigel.groups;
     },

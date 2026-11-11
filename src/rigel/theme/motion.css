@@ -96,3 +96,87 @@
 :root[data-rigel-layout] #toolbar-menubar {
   display: none !important;
 }
+
+/* --- Hareketi azalt: sistem tercihi (prefers-reduced-motion) ya da Ayarlar'daki anahtar (kökte data-rigel-reduce-motion). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rigel-dur-1: 0s;
+    --rigel-dur-2: 0s;
+    --rigel-dur-3: 0s;
+  }
+  /* Giriş/çıkış ve gezinme hareketleri kapalı; durum değişimi anında olur. */
+  :root :is(.rigel-star, .rigel-star.entering, .rigel-star.leaving, .rigel-gchip, .rigel-tail button, .rigel-island, .rigel-identity,
+    .rgl-drawer, .rgl-menu, .rgl-pal-card, .rgl-dlg, #rigel-tabgrid, .rigel-hovercard, #rigel-dialog, #rigel-toast, #rigel-drawer,
+    .rgl-row, .rgl-ghead, .rgl-ghead > svg, :is(#rigel-ada, #rigel-dock, #rigel-komuta, #navigator-toolbox, #sidebar-main)) {
+    animation: none !important;
+    transition: none !important;
+  }
+  :root :is(.rigel-star, .rigel-dtab, .rigel-add, .rigel-more, .rigel-tool, .rigel-nb):is(:hover, :active) {
+    transform: none !important;
+  }
+  :root .rigel-star.leaving {
+    display: none !important;
+  }
+  :root #rigel-tabgrid, :root .rigel-hovercard, :root .rgl-menu {
+    animation: none !important;
+  }
+  :root .rgl-drawer {
+    transform: none !important;
+  }
+  :root #rigel-drawer:not([open]) .rgl-drawer {
+    transform: translateX(100%) !important;
+  }
+  /* Yükleniyor: dönmeyen, durağan halka */
+  :root #rigel-ada .rigel-star.loading::before,
+:root #rigel-dock .rigel-dtab .spin {
+    animation: none !important;
+    background: var(--accent-2, var(--accent)) !important;
+    opacity: 0.85;
+  }
+  :root :is(.rgl-spin, .rgl-tabs .rgl-spin, .ring .bar.indet) {
+    animation: none !important;
+  }
+  :root .rigel-progress, :root #rigel-ada .rigel-progress {
+    animation: none !important;
+  }
+}
+:root[data-rigel-reduce-motion] {
+  --rigel-dur-1: 0s;
+  --rigel-dur-2: 0s;
+  --rigel-dur-3: 0s;
+}
+/* Giriş/çıkış ve gezinme hareketleri kapalı; durum değişimi anında olur. */
+:root[data-rigel-reduce-motion] :is(.rigel-star, .rigel-star.entering, .rigel-star.leaving, .rigel-gchip, .rigel-tail button, .rigel-island, .rigel-identity,
+  .rgl-drawer, .rgl-menu, .rgl-pal-card, .rgl-dlg, #rigel-tabgrid, .rigel-hovercard, #rigel-dialog, #rigel-toast, #rigel-drawer,
+  .rgl-row, .rgl-ghead, .rgl-ghead > svg, :is(#rigel-ada, #rigel-dock, #rigel-komuta, #navigator-toolbox, #sidebar-main)) {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-rigel-reduce-motion] :is(.rigel-star, .rigel-dtab, .rigel-add, .rigel-more, .rigel-tool, .rigel-nb):is(:hover, :active) {
+  transform: none !important;
+}
+:root[data-rigel-reduce-motion] .rigel-star.leaving {
+  display: none !important;
+}
+:root[data-rigel-reduce-motion] #rigel-tabgrid, :root[data-rigel-reduce-motion] .rigel-hovercard, :root[data-rigel-reduce-motion] .rgl-menu {
+  animation: none !important;
+}
+:root[data-rigel-reduce-motion] .rgl-drawer {
+  transform: none !important;
+}
+:root[data-rigel-reduce-motion] #rigel-drawer:not([open]) .rgl-drawer {
+  transform: translateX(100%) !important;
+}
+/* Yükleniyor: dönmeyen, durağan halka */
+:root[data-rigel-reduce-motion] #rigel-ada .rigel-star.loading::before,
+:root[data-rigel-reduce-motion] #rigel-dock .rigel-dtab .spin {
+  animation: none !important;
+  background: var(--accent-2, var(--accent)) !important;
+  opacity: 0.85;
+}
+:root[data-rigel-reduce-motion] :is(.rgl-spin, .rgl-tabs .rgl-spin, .ring .bar.indet) {
+  animation: none !important;
+}
+:root[data-rigel-reduce-motion] .rigel-progress, :root[data-rigel-reduce-motion] #rigel-ada .rigel-progress {
+  animation: none !important;
+}

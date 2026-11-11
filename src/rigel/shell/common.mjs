@@ -28,6 +28,10 @@ export const ICONS = {
   edit: '<path d="M14.5 5.5l4 4L8 20H4v-4z"/>',
   ungroup: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/><path d="M14 7h6M4 17h6"/>',
   history: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4.5v3.5h3.5"/><path d="M12 8v4.5l3 2"/>',
+  pin: '<path d="M9 4.5h6l-1 5 3 3.5H7l3-3.5z"/><path d="M12 13v6.5"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
+  toStart: '<path d="M6 5.5v13M17 6l-6 6 6 6"/>',
+  toEnd: '<path d="M18 5.5v13M7 6l6 6-6 6"/>',
   blank: "",
 };
 
@@ -58,6 +62,16 @@ export function el(doc, tag, props = {}, ...children) {
   }
   e.append(...children.filter(c => c != null && c !== false));
   return e;
+}
+
+/** Hareket azaltma: sistem tercihi ya da kökteki data-rigel-reduce-motion özniteliği. */
+export function reducedMotion(win) {
+  try {
+    return win.document.documentElement.hasAttribute("data-rigel-reduce-motion") ||
+      win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
 }
 
 export function doCmd(doc, id) {
@@ -240,11 +254,13 @@ export function groupChip(win, group, count, { menuOnClick = false, hasSelected 
   const doc = win.document;
   const collapsed = !!group.collapsed;
   const R = () => win.Rigel?.groups;
+  const pinned = !!R()?.isPinned?.(group);
   const chip = el(doc, "button", {
-    class: "rigel-gchip", "data-rigel-group": group.color || "", "aria-expanded": String(!collapsed),
-    title: `${groupName(group)} · ${count} sekme\n` +
+    class: "rigel-gchip" + (pinned ? " pinned" : ""), "data-rigel-group": group.color || "", "aria-expanded": String(!collapsed),
+    title: `${groupName(group)} · ${count} sekme${pinned ? " · sabit" : ""}\n` +
       (menuOnClick ? "Tıkla: grup seçenekleri" : `Tıkla: ${collapsed ? "genişlet" : "daralt"} · Sağ tık: grup seçenekleri`),
   }, el(doc, "span", { class: "gdot" }));
+  if (pinned) chip.append(icon(doc, "pin", 11));
   if (groupLabelsOn() && group.label) chip.append(el(doc, "span", { class: "gname", text: group.label }));
   if (collapsed || menuOnClick) chip.append(el(doc, "span", { class: "gcount", text: String(count) }));
   chip.classList.toggle("collapsed", collapsed);

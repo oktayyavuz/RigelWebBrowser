@@ -36,6 +36,14 @@
   }
 }
 
+/* Çok sekme (shell/ada.mjs data-crowded): ada daralır, şerit boşalan yeri alır; ada ortadan sağa kayar. */
+#rigel-ada[data-crowded] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  .rigel-island {
+    width: min(440px, 34vw);
+  }
+}
+
 /* Sekmeler: yuvarlak "yıldızlar" */
 #rigel-ada .rigel-stars {
   display: flex;
@@ -45,7 +53,19 @@
   border-left: 1px solid var(--border);
   min-width: 0;
   flex: 0 1 auto;
-  overflow: hidden;
+  /* Taşan sekmeler yatay kaydırılır (tekerlek: shell/ada.mjs); çubuk yok, kenarlarda soluk geçiş var.
+     Dikeyde bütün şerit yüksekliği: seçili sekmenin ışıması kırpılmasın. */
+  align-self: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  --fl: 0px;
+  --fr: 0px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+
+  &.fade-l { --fl: 26px; }
+  &.fade-r { --fr: 26px; }
 
   .rigel-star {
     width: calc(var(--rigel-navbar-h, 44px) - 14px);
@@ -151,13 +171,27 @@
     margin: 0 4px;
     flex: none;
   }
+}
+
+/* Şeridin sağındaki sabit düğmeler (şerit kayarken yerinde kalır): yeni sekme, tüm sekmeler, saklanan gruplar */
+#rigel-ada .rigel-tail {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  margin-inline-start: -6px;
+  -moz-window-dragging: no-drag;
+
   .rigel-more {
     font: 11px var(--mono);
     color: var(--text-faint);
-    padding: 0 6px;
+    padding: 0 7px;
     height: 26px;
     border-radius: calc(var(--rigel-radius, 9px) * 6 / 9);
     flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .rigel-add {
     width: 26px;
@@ -169,9 +203,10 @@
     flex: none;
   }
   .rigel-groupsbtn {
-    display: inline-flex;
-    align-items: center;
     gap: 3px;
+  }
+  .rigel-groupsbtn[hidden] {
+    display: none;
   }
   .rigel-more:hover,
   .rigel-add:hover {
@@ -188,9 +223,7 @@
    oluşturur: parçalar boşluksuz yan yana durur (üst üste binen yarı saydam zemin dikişi olmasın). */
 #rigel-ada .rigel-stars {
   gap: 0;
-  .rigel-star:not(.gm),
-  .rigel-add,
-  .rigel-more {
+  .rigel-star:not(.gm) {
     margin-inline: 1px;
   }
   .rigel-star.gm,
@@ -214,6 +247,12 @@
   .rigel-gchip .gname {
     font-weight: 600;
     letter-spacing: 0.01em;
+    max-width: 96px;
+  }
+  .rigel-gchip > svg {
+    flex: none;
+    margin-inline-end: -2px;
+    color: color-mix(in srgb, var(--rigel-grp) 80%, var(--text));
   }
   .rigel-gchip.solo {
     margin-inline-end: 4px;
@@ -311,6 +350,8 @@
     color: var(--text-dim);
     cursor: text;
     text-align: start;
+    /* Dar adada kısayol ipucu önce gider (mono + kalın yazıda başlığa yer kalsın) */
+    container-type: inline-size;
   }
   .title {
     font-weight: 500;
@@ -319,11 +360,23 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+    flex: 0 1 auto;
   }
+  /* Alan adı da kırpılır (önce o küçülür, başlık sonra); ikisi de üç nokta ile biter */
   .host {
     color: var(--text-faint);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 5ch;
+    flex: 0 4 auto;
     margin-inline-end: auto;
+  }
+  .rigel-identity kbd {
+    flex: none;
+  }
+  .rigel-identity :is(svg, img, .rigel-fav) {
+    flex: none;
   }
   .placeholder {
     color: var(--text-faint);
@@ -360,5 +413,16 @@
   }
   .placeholder {
     margin-inline-end: 0;
+  }
+}
+
+/* Bildirim (toast) şeridin altında çıkar: adanın ve adres alanının üstünü kapatmasın. */
+:root[data-rigel-layout="ada"] #rigel-toast {
+  top: calc(var(--rigel-navbar-h, 44px) + 4px + 12px);
+}
+
+@container (max-width: 330px) {
+  #rigel-ada .rigel-identity kbd {
+    display: none;
   }
 }
