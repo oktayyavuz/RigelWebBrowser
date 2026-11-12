@@ -330,7 +330,11 @@ notification-message {
 notification-message.infobar {
   background-color: var(--surface) !important;
   color: var(--text) !important;
-  margin: 6px 8px 2px !important;
+  /* Üst kenar !important değil: Firefox kapanışta style.marginTop = -yükseklik verip margin-top geçişinin
+     bitmesini (transitionend) bekler; ezilirse şerit görünmez ama yerinde kalır (boşluk). */
+  margin-top: 6px;
+  margin-inline: 8px !important;
+  margin-bottom: 2px !important;
   border: 1px solid var(--rgl-card-border) !important;
   border-radius: 12px !important;
   box-shadow: var(--shadow-sm) !important;
