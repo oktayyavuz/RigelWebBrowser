@@ -180,3 +180,19 @@
 :root[data-rigel-reduce-motion] .rigel-progress, :root[data-rigel-reduce-motion] #rigel-ada .rigel-progress {
   animation: none !important;
 }
+
+/* --- Akıllı ada (island/island.css): paneller, hızlı eylemler, şimdi çalıyor, indirme halkası, yükleme çizgisi */
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.rigel-pop, .rigel-qa, .rigel-np, .rigel-dl, .rigel-dl .ring, .rigel-dl .arc, .rigel-siteid, .rigel-np .eq i,
+    .rigel-mb, .qa-b, .sw, .sw i, #rigel-ada .rigel-progress.det) {
+    animation: none !important;
+    transition: none !important;
+  }
+  :root .rigel-np .eq i { transform: scaleY(0.6) !important; }
+}
+:root[data-rigel-reduce-motion] :is(.rigel-pop, .rigel-qa, .rigel-np, .rigel-dl, .rigel-dl .ring, .rigel-dl .arc, .rigel-siteid, .rigel-np .eq i,
+  .rigel-mb, .qa-b, .sw, .sw i, #rigel-ada .rigel-progress.det) {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-rigel-reduce-motion] .rigel-np .eq i { transform: scaleY(0.6) !important; }

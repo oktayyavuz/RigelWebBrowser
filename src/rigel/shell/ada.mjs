@@ -9,6 +9,7 @@ import {
 import { shownHost } from "./urlsimple.mjs";
 import { enableTabDnD } from "./tabdnd.mjs";
 import { createHoverCard } from "./hovercard.mjs";
+import { initIsland } from "../island/island.mjs";
 
 // Şeridin kenarlarındaki soluk geçiş genişliği; seçili sekme bu payın içine girmeyecek biçimde görünür tutulur.
 const FADE = 26;
@@ -42,6 +43,8 @@ export function init(win) {
   toolbox.insertBefore(bar, doc.getElementById("TabsToolbar"));
   d.add(() => bar.remove());
   adoptNavBarTools(win, d, tools);
+  // Akıllı ada: site paneli, şimdi çalıyor, yükleme çizgisi, indirme halkası, hızlı eylemler.
+  const smart = initIsland(win, d, { island, identity });
 
   let hovered = null;
   // Sürükle-bırak ile sıralama, bağlantı bırakma, dışarı sürükleyip yeni pencereye ayırma.
@@ -66,10 +69,7 @@ export function init(win) {
     }
     kids.push(el(doc, "kbd", { text: "Ctrl L" }));
     identity.replaceChildren(...kids);
-    const busy = sel.hasAttribute("busy");
-    const prog = island.querySelector(".rigel-progress");
-    if (busy && !prog) island.append(el(doc, "span", { class: "rigel-progress" }));
-    else if (!busy && prog) prog.remove();
+    smart.update(sel);
   };
 
   // --- Sekme yıldızları: sekme başına tek düğüm, yerinde güncellenir (yeniden kurulmaz) -----------
