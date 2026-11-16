@@ -18,12 +18,15 @@
 //   Görünümü rigel.spaces.switcher (auto|icon|full|hidden): auto = tek alanda gizli, birden çoksa yalnız
 //   simge; icon = yalnız simge (ad ipucunda); full = simge + ad; hidden = hiç. Gizliyken de komutlar ve
 //   Ctrl+Alt+1..9 çalışır.
+// - Site kuralı: rigel.spaces.siteRules (JSON { alanAdı: alanKimliği }). Yeni açılan bir sekmenin ilk http(s)
+//   adresi kurallı bir siteyse (alt alan adları dahil) sekme o alana taşınır ve alana geçilir.
 
 import { Disposer, el, toast } from "./util.mjs";
 import { getDialog } from "../shell/dialog.mjs";
 
 const PREF = "rigel.spaces";
 const SWITCHER_PREF = "rigel.spaces.switcher";
+const RULES_PREF = "rigel.spaces.siteRules";
 const TAB_KEY = "rigelSpace";
 const WIN_KEY = "rigelSpace";
 const HIDE_SOURCE = "rigel-space";
@@ -42,6 +45,21 @@ function readSpaces() {
     }
   } catch {}
   return DEFAULT.map(s => ({ ...s }));
+}
+
+const normHost = h => String(h ?? "").trim().toLowerCase().replace(/^www\./, "");
+
+function readRules() {
+  try {
+    const v = JSON.parse(Services.prefs.getStringPref(RULES_PREF, "{}"));
+    const out = {};
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const [h, id] of Object.entries(v)) if (normHost(h) && typeof id === "string" && id) out[normHost(h)] = id;
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 function writeSpaces(list) {
@@ -284,10 +302,14 @@ export function init(win) {
   // Ctrl+T / "+" ile açılan boş sekme: "geçerli sekmenin yanında aç" açıkken Firefox onu yanındaki grubun içine
   // koyar. Boş sekme gruba ait değildir; grubun hemen arkasına alınır. Bağlantıdan açılanlar grupta kalır.
   let openingBlank = false;
+  // Site kuralı için: oturumdan gelmeyen, henüz ilk sayfasına gitmemiş sekmeler.
+  let started = false;
+  const fresh = new WeakSet();
   d.on(tc, "TabOpen", e => {
     const tab = e.target;
     if (tab.pinned) return;
     const blank = openingBlank;
+    if (started) fresh.add(tab);
     // Oturumdan gelen sekmelerin değeri birazdan yazılır (SSTabRestoring); şimdilik etkin alan.
     if (!tab.hasAttribute("rigel-space")) tab.setAttribute("rigel-space", active);
     win.setTimeout(() => {
@@ -340,6 +362,78 @@ export function init(win) {
     assign(fresh, active);
     gBrowser.setSuccessor(tab, fresh);
   });
+
+  // --- Site → alan kuralları --------------------------------------------------------
+  const ruleFor = host => {
+    const h = normHost(host);
+    if (!h) return "";
+    const rules = readRules();
+    for (const key of Object.keys(rules)) {
+      if (h === key || h.endsWith("." + key)) return exists(rules[key]) ? rules[key] : "";
+    }
+    return "";
+  };
+  const currentHost = () => {
+    try {
+      const u = gBrowser.selectedBrowser.currentURI;
+      return /^https?$/.test(u.scheme) ? normHost(u.host) : "";
+    } catch {
+      return "";
+    }
+  };
+  function bindSite(host, id = active) {
+    host = normHost(host);
+    if (!host || !exists(id)) return false;
+    const rules = readRules();
+    rules[host] = id;
+    Services.prefs.setStringPref(RULES_PREF, JSON.stringify(rules));
+    return true;
+  }
+  function unbindSite(host) {
+    host = normHost(host);
+    const rules = readRules();
+    if (!(host in rules)) return false;
+    delete rules[host];
+    Services.prefs.setStringPref(RULES_PREF, JSON.stringify(rules));
+    return true;
+  }
+  function applyRule(tab, host) {
+    const id = ruleFor(host);
+    if (!id || !isManaged(tab) || spaceOf(tab) === id) return;
+    if (tab.group) {
+      try {
+        gBrowser.ungroupTab(tab);
+      } catch {}
+    }
+    assign(tab, id);
+    if (tab.selected) {
+      lastSelected.set(id, tab);
+      switchTo(id, { quiet: true, keepSelection: true });
+    } else {
+      scheduleApply();
+    }
+    toast(win, `${normHost(host)} ${spaceById(id).name} alanında açıldı`);
+  }
+  const ruleProgress = {
+    onLocationChange(browser, webProgress, request, location, flags) {
+      try {
+        if (!webProgress.isTopLevel || (flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT)) return;
+        if (!/^https?$/.test(location.scheme)) return;
+        const tab = gBrowser.getTabForBrowser(browser);
+        if (!tab || !fresh.has(tab)) return;
+        fresh.delete(tab);
+        applyRule(tab, location.host);
+      } catch {}
+    },
+  };
+  gBrowser.addTabsProgressListener(ruleProgress);
+  d.add(() => gBrowser.removeTabsProgressListener(ruleProgress));
+  if (SessionStore.promiseAllWindowsRestored) {
+    SessionStore.promiseAllWindowsRestored.then(() => win.setTimeout(() => (started = true), 500)).catch(() => (started = true));
+  } else {
+    started = true;
+  }
+  d.pref(RULES_PREF, () => win.Rigel?.zenRefreshCommands?.());
 
   let applyQueued = false;
   function scheduleApply() {
@@ -603,6 +697,29 @@ export function init(win) {
       { id: "zen.space.icon", label: "Alanın simgesini değiştir", icon: "gear", run: () => promptIcon() },
       { id: "zen.space.delete", label: "Etkin alanı sil", sub: "sekmeleri ilk alana taşınır", icon: "close", when: () => spaces.length > 1, run: () => remove(active) },
     );
+    out.push(
+      {
+        id: "zen.space.bindsite", label: () => `Bu siteyi bu alanda aç: ${currentHost()}`, icon: "link",
+        sub: () => `${spaceById(active)?.icon ?? ""} ${spaceById(active)?.name ?? ""}`.trim(),
+        keywords: "site kural alan bağla sabitle",
+        when: () => !!currentHost() && ruleFor(currentHost()) !== active,
+        run: () => {
+          const h = currentHost();
+          if (bindSite(h)) toast(win, `${h} bu alanda açılacak`);
+        },
+      },
+      {
+        id: "zen.space.unbindsite", label: () => `Site kuralını kaldır: ${currentHost()}`, icon: "close",
+        sub: () => spaceById(ruleFor(currentHost()))?.name ?? "",
+        keywords: "site kural alan bağ kaldır",
+        when: () => !!currentHost() && !!ruleFor(currentHost()),
+        run: () => {
+          const h = currentHost();
+          const key = Object.keys(readRules()).find(k => normHost(h) === k || normHost(h).endsWith("." + k));
+          if (key && unbindSite(key)) toast(win, `${key} için alan kuralı kaldırıldı`);
+        },
+      },
+    );
     // Ctrl+Alt+1..9: gizli, yalnız tuş.
     for (let n = 1; n <= 9; n++) {
       out.push({
@@ -672,6 +789,9 @@ export function init(win) {
     moveTab,
     moveGroup,
     spaceOf,
+    siteRules: readRules,
+    bindSite,
+    unbindSite,
   };
   (win.Rigel ??= {}).spaces = api;
 

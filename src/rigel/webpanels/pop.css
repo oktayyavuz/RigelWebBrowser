@@ -1,0 +1,145 @@
+/* Liste kartı (webpanels/pop.mjs): yalnız tema belirteçleri. */
+
+:where(#rigel-pop) {
+  font: 13px/1.35 var(--font);
+  color: var(--text);
+  -moz-window-dragging: no-drag;
+}
+:where(#rigel-pop) :where(button) {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  text-align: start;
+}
+
+#rigel-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: max(56px, 14vh);
+  background: var(--scrim-soft, rgba(0, 0, 0, 0.25));
+}
+
+.rgl-pop-card {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  outline: none;
+  animation: rgl-pop-in var(--rigel-dur-2, 180ms) var(--rigel-ease-out, ease-out);
+
+  & header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 10px 8px 16px;
+    flex: none;
+  }
+  & h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  & .rgl-pop-count {
+    font: 600 11px var(--mono);
+    color: var(--text-faint);
+    background: var(--hover);
+    padding: 2px 7px;
+    border-radius: 10px;
+    &:empty { display: none; }
+  }
+  & .rgl-pop-x {
+    margin-inline-start: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    color: var(--text-faint);
+    &:hover { background: var(--hover); color: var(--text); }
+  }
+  & footer {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    flex: none;
+    &[hidden] { display: none; }
+    & button {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      color: var(--text-dim);
+      &:hover { background: var(--hover); color: var(--text); }
+    }
+  }
+}
+@keyframes rgl-pop-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.rgl-pop-list {
+  overflow: auto;
+  padding: 2px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+}
+.rgl-pop-empty {
+  margin: 0;
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--text-faint);
+}
+.rgl-pop-row {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  &:hover, &:focus-within { background: var(--hover); }
+  & .rgl-pop-acts { display: flex; gap: 2px; padding-inline-end: 4px; flex: none; opacity: 0.55; }
+  &:hover .rgl-pop-acts, &:focus-within .rgl-pop-acts { opacity: 1; }
+}
+.rgl-pop-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  & .rgl-pop-txt { display: flex; flex-direction: column; min-width: 0; }
+  & .rgl-pop-t, & .rgl-pop-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .rgl-pop-s { font-size: 11.5px; color: var(--text-faint); }
+}
+.rgl-pop-main .rgl-fav { color: var(--text-faint); }
+.rgl-pop-act {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-dim);
+  font-size: 12px;
+  &:hover { background: var(--hover); color: var(--text); }
+  &.danger:hover { color: var(--danger, #ef6461); }
+}
+.rgl-pop-main:focus-visible, .rgl-pop-act:focus-visible, .rgl-pop-card footer button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
