@@ -85,7 +85,21 @@ pref("browser.sessionstore.interval", 15000);
 
 // Sekmeler
 pref("browser.tabs.unloadOnLowMemory", true);
-pref("browser.tabs.closeWindowWithLastTab", false);
+
+// Bellek (memory/unload.mjs, memory/saver.mjs, Ayarlar › Bellek)
+// Kullanılmayan sekmeleri uyutma: bu kadar dakika açılmayan arka plan sekmesinin belleği boşaltılır (0 = kapalı).
+// Seçili, sabit, sesli, resim içinde resim, formu doldurulmuş sekmeler ve web uygulamaları hiçbir zaman uyutulmaz.
+pref("rigel.memory.autoUnloadMinutes", 30);
+// "Asla uyutma" alan adları (JSON dizisi)
+pref("rigel.memory.neverSites", "[]");
+// Bellek tasarrufu profili anahtarı; açılınca saver.mjs'teki tercihleri kullanıcı değeri olarak yazar (kapanınca siler).
+// Ölçüm (20 ayrı alan adı, 3 sayfa gezinmeli, 2 dakika sonra, aynı iş yükü): varsayılan ortalama ~1010 MB / 22 süreç,
+// profil açıkken ~720 MB / 10 süreç; ölçümler arası sapma yaklaşık %20 (ana makine takas kullanıyordu).
+// Varsayılan olarak kapalı: bilinmeyen siteler ortak süreçleri paylaşır, yani siteler arası süreç yalıtımının bir kısmından
+// vazgeçilir (giriş yapılan, izin verilen, COOP kullanan siteler yine ayrı süreçte kalır).
+// Geri/ileri önbelleğini 4 sayfaya ve 10 dakikaya indirmek ile kapalı sekme geçmişini kısmak tek başına ölçülebilir kazanç
+// vermedi; bu yüzden varsayılana alınmadı (profilde yalnız geri/ileri önbelleği 1'e iner).
+pref("rigel.memory.saver", false);
 
 // Medya: VA-API donanım çözme
 pref("media.ffmpeg.vaapi.enabled", true);

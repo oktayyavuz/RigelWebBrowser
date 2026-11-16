@@ -12,6 +12,7 @@ export function registerBuiltins(win, registry) {
   const sel = () => gBrowser.selectedTab;
   const selURL = () => gBrowser.selectedBrowser?.currentURI?.spec ?? "";
   const isWeb = () => /^https?:/.test(selURL());
+  const selHost = () => R().memory?.hostOf(gBrowser.selectedBrowser?.currentURI) ?? "";
   const R = () => win.Rigel;
 
   const C = (id, label, icon, run, extra = {}) =>
@@ -78,6 +79,15 @@ export function registerBuiltins(win, registry) {
     const n = sleepOthers();
     toast(win, n ? `${n} sekme uyutuldu` : "Uyutulacak sekme yok");
   }, { sub: "bellek tasarrufu" });
+  C("freeMemory", "Belleği boşalt", "moon", () => {
+    const n = R().memory?.freeNow?.() ?? 0;
+    toast(win, n ? `${n} sekme uyutuldu, bellek boşaltılıyor` : "Bellek boşaltılıyor");
+  }, { sub: "arka plan sekmelerini uyutur" });
+  C("neverSleepSite", () => (R().memory?.isNever(selHost()) ? "Bu site uyutulabilsin" : "Bu siteyi asla uyutma"), "moon", () => {
+    const mem = R().memory;
+    const on = mem?.toggleNever(selHost());
+    toast(win, on ? `${selHost()} artık uyutulmayacak` : `${selHost()} uyutulabilir`);
+  }, { sub: "bellek tasarrufu", when: () => !!R().memory && !!selHost() });
   C("closeOtherTabs", "Diğer sekmeleri kapat", "close", () => gBrowser.removeAllTabsBut(sel()));
   C("closeTabsRight", "Sağdaki sekmeleri kapat", "forward", () => gBrowser.removeTabsToTheEndFrom(sel()));
   C("restart", "Rigel'i yeniden başlat", "power", () => {
@@ -97,10 +107,11 @@ export function registerBuiltins(win, registry) {
   }
 
   function sleepOthers() {
+    const mem = R()?.memory;
+    if (mem) return mem.unloadBackground();
     let n = 0;
     for (const t of gBrowser.tabs) {
-      const visibleSplit = t.splitview && t.splitview === sel()?.splitview;
-      if (t.selected || visibleSplit || t.hasAttribute("pending") || !t.linkedPanel) continue;
+      if (t.selected || t.hasAttribute("pending") || !t.linkedPanel) continue;
       try {
         if (gBrowser.discardBrowser(t)) n++;
       } catch {}
