@@ -13,6 +13,8 @@ import { isWin, isDefaultBrowser, makeDefaultBrowser } from "./defaultbrowser.mj
 import { passwordImportBlock } from "./passwords.mjs";
 import { bildirimler } from "./notifications.mjs";
 import { uygulamalar } from "./webapps.mjs";
+import { bellek } from "./memory.mjs";
+import { rigelVersion } from "chrome://rigel-branding/content/version.mjs";
 
 const P = Services.prefs;
 const rigelApi = () => chromeWin()?.Rigel;
@@ -524,20 +526,23 @@ export function openAdvanced() {
   chromeWin()?.switchToTabHavingURI?.("about:preferences", true);
 }
 function hakkinda() {
-  const ver = Services.appinfo.version;
+  const { version } = rigelVersion();
+  const gecko = String(Services.appinfo.platformVersion).split(".")[0];
   let profile = "";
   try { profile = Services.dirsvc.get("ProfD", Ci.nsIFile).path; } catch {}
   const lic = h("a", { href: "https://www.mozilla.org/MPL/2.0/", text: "MPL 2.0" });
   lic.addEventListener("click", e => { e.preventDefault(); chromeWin()?.openTrustedLinkIn("https://www.mozilla.org/MPL/2.0/", "tab"); });
   return [
     h("section", { class: "card hero" }, logo(56),
-      h("div", {}, h("h2", { text: "Rigel" }), h("p", { text: `Rigel 0.1 (Firefox ${ver.split(".")[0]} tabanlı)` }),
-        h("small", { text: "Sade, hızlı ve gizlilik odaklı kişisel tarayıcı. Gecko motoru üzerinde çalışan bir prototip." }))),
+      h("div", {}, h("h2", { text: "Rigel" }),
+        h("p", { class: "ver", style: "font-size:18px;font-weight:600;color:var(--text);margin:2px 0 2px", text: version ? `Sürüm ${version}` : "Sürüm bilinmiyor" }),
+        h("small", { class: "engine", text: `Gecko ${gecko}` }),
+        h("p", { class: "hint", style: "margin:8px 0 0", text: "Sade, hızlı ve gizlilik odaklı kişisel tarayıcı." }))),
     card("Ayrıntılar",
-      row({ id: "version", label: "Sürüm", keywords: "sürüm versiyon version firefox gecko", control: h("span", { class: "val", text: `Rigel 0.1 · Firefox ${ver} · Gecko ${Services.appinfo.platformVersion}` }) }),
+      row({ id: "version", label: "Sürüm", keywords: "sürüm versiyon version gecko motor", control: h("span", { class: "val", text: version || "—" }) }),
       row({ id: "profile", label: "Profil klasörü", desc: "Ayarlar, geçmiş ve yer imleri burada durur.", keywords: "profil klasör dizin veri", control: h("code", { class: "path", text: profile }) }),
-      row({ id: "license", label: "Lisans", desc: "Rigel, Mozilla Public License 2.0 ile dağıtılır. Firefox adı ve logoları Mozilla Vakfının markalarıdır.", keywords: "lisans license mpl mozilla açık kaynak", control: lic }),
-      row({ id: "adv", label: "Gelişmiş (Firefox ayarları)", desc: "Burada olmayan ayarlar için Firefox'un kendi ayar sayfası.", keywords: "gelişmiş firefox ayarları about:preferences about:config",
+      row({ id: "license", label: "Lisans", desc: "Rigel, Mozilla Public License 2.0 ile dağıtılır. Rigel, Mozilla Firefox üzerine kuruludur; Firefox adı ve logoları Mozilla Vakfının tescilli markalarıdır.", keywords: "lisans license mpl mozilla firefox açık kaynak", control: lic }),
+      row({ id: "adv", label: "Gelişmiş ayarlar", desc: "Burada olmayan ayarlar için tarayıcının kendi ayar sayfası.", keywords: "gelişmiş ayarlar firefox about:preferences about:config",
         control: btn("about:preferences", openAdvanced, "soft", "external") })),
   ];
 }
@@ -558,6 +563,7 @@ export const SECTIONS = [
   { id: "arama", group: "genel", title: "Arama", icon: "search", description: "Adres çubuğundan yapılan aramaların gideceği motor ve !kısayollar.", build: arama },
   { id: "baslangic", group: "genel", title: "Başlangıç", icon: "home", description: "Rigel açılınca ve yeni sekmede ne göreceğin.", build: baslangic },
   { id: "sekmeler", group: "genel", title: "Sekmeler", icon: "tab", description: "Sekmelerin davranışı ve kullanılmayan sekmelerin uyutulması.", build: sekmeler },
+  { id: "bellek", group: "genel", title: "Bellek", icon: "cpu", description: "Süreç başına bellek kullanımı, kullanılmayan sekmeleri uyutma ve bellek tasarrufu.", build: bellek },
   { id: "ceviri", group: "genel", title: "Çeviri", icon: "translate", description: "Sayfa çevirisi ve hedef dil.", build: ceviri },
   { id: "gizlilik", group: "guvenlik", title: "Gizlilik", icon: "shield", description: "İzleme koruması, güvenli bağlantı, çerezler ve kapanışta temizlik.", build: gizlilik },
   { id: "izinler", group: "guvenlik", title: "Site izinleri", icon: "globe", description: "Sitelere verdiğin ya da engellediğin izinler.", build: izinler },

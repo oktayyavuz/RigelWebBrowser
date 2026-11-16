@@ -156,6 +156,16 @@ New-Item -ItemType Directory -Force -Path (Join-Path $App 'browser\defaults\pref
 Remove-Item (Join-Path $App 'defaults\pref\rigel.js') -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $Root 'prefs\rigel.js') (Join-Path $App 'browser\defaults\preferences\rigel.js') -Force
 Copy-Item (Join-Path $Root 'packaging\windows\rigel-windows.js') (Join-Path $App 'browser\defaults\preferences\rigel-windows.js') -Force
+# Firefox adi, logolari ve Mozilla adresleri omni.ja icinde Rigel'e cevrilir (Python 3 gerekir; yoksa atlanir:
+# calisma zamani katmani adlarin cogunu yine de Rigel yapar, yalniz yerel Hakkinda logosu vb. Firefox kalir).
+$py = Get-Command python -ErrorAction SilentlyContinue | Where-Object { $_.Source -notlike '*WindowsApps*' } | Select-Object -First 1
+if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue | Select-Object -First 1 }
+if ($py) {
+  & $py.Source -I (Join-Path $Root 'scripts\lib\rebrand.py') $App --kaynak $Root
+  if ($LASTEXITCODE -ne 0) { Uyari 'Yeniden markalama basarisiz; arayuzde bazi yerlerde Firefox adi gorunebilir.' }
+} else {
+  Uyari 'Python 3 bulunamadi: omni.ja yeniden markalanmadi (Firefox adi/logolari bazi yerlerde gorunebilir).'
+}
 Tamam 'Rigel katmani hazir'
 
 # ---- 3. Rigel dosyalari ----

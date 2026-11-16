@@ -9,7 +9,7 @@
 set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib/common.sh"
-gerekli tar xz sha256sum awk find sort touch
+gerekli tar xz sha256sum awk find sort touch python3
 
 AD="rigel-$RIGEL_VER-linux-x86_64"
 CIKTI="$DIST/$AD.tar.xz"
@@ -28,6 +28,7 @@ mv "$WORK/ff/firefox" "$STAGE/app"
 
 bilgi "Rigel katmanı ve dosyaları"
 rigel_katmani "$STAGE/app"
+rigel_calistirilabilir "$STAGE/app"
 rigel_dosyalari "$STAGE"
 
 # Başlatıcı (bin/rigel): konumunun bir üstünü RIGEL_HOME alır; profil her zaman ~/.local/share/rigel/profile (RIGEL_PROFILE ile değişir)
@@ -68,20 +69,21 @@ mkdir -p "$STAGE/share/licenses"
 cp "$ROOT/LICENSE" "$STAGE/LICENSE"
 cp "$ROOT/vendor/fx-autoconfig/LICENSE" "$STAGE/share/licenses/LICENSE-fx-autoconfig"
 cat > "$STAGE/README.txt" <<EOT
-Rigel $RIGEL_VER (Linux x86_64) -- Firefox $FF_VER (tr) üzerine kurulu tarayıcı
+Rigel $RIGEL_VER (Linux x86_64) -- Gecko $FF_VER (tr) tabanlı tarayıcı
 
 Hemen dene (kurmadan):   ./bin/rigel
 Kur (kullanıcı dizinine): ./install.sh      -> ~/.local/share/rigel, ~/.local/bin/rigel, uygulama menüsü girdisi
 Kaldır:                   ./uninstall.sh    (profili silmek için --profil-de)
 
 Profil: ~/.local/share/rigel/profile (RIGEL_PROFILE ile değiştirilebilir).
-Firefox, Mozilla'nın resmî ikilisidir (SHA256'sı Mozilla'nın SHA256SUMS dosyasıyla doğrulanarak paketlendi).
+Rigel, Mozilla Firefox'un resmî ikilisini temel alır (SHA256'sı Mozilla'nın SHA256SUMS dosyasıyla doğrulanarak paketlendi);
+yalnızca marka adı, logolar ve Mozilla hizmet adresleri Rigel'e çevrilmiştir.
 Firefox, Mozilla Foundation'ın tescilli markasıdır; Rigel Mozilla ile bağlantılı değildir.
 Rigel kodu MPL-2.0 (LICENSE); fx-autoconfig MPL-2.0 (share/licenses/LICENSE-fx-autoconfig).
 EOT
 
 # Tutarlılık denetimi: arşiv beklenen yerleşimi taşıyor mu?
-for f in app/firefox app/config.js app/defaults/pref/config-prefs.js app/distribution/policies.json \
+for f in app/firefox app/rigel app/config.js app/defaults/pref/config-prefs.js app/distribution/policies.json \
          app/browser/defaults/preferences/rigel.js utils/boot.sys.mjs rigel/rigel.uc.mjs VERSION bin/rigel install.sh uninstall.sh rigel.desktop; do
   [[ -e $STAGE/$f ]] || hata "Paket eksik: $f"
 done

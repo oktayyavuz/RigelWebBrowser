@@ -205,6 +205,14 @@ rigel_katmani() {
   # Mozilla'nın küçük "firefox" başlatıcısı yerine Rigel'e yönlendiren betik: oturum yöneticisi geri yüklerken
   # çıplak "app/firefox --sm-client-id …" çalıştırır; bu betik onu Rigel profiliyle açar (packaging/linux/firefox-wrapper.sh).
   install -m755 "$ROOT/packaging/linux/firefox-wrapper.sh" "$app/firefox"
+  # "rigel" adlı çalıştırılabilir: süreç adı (görev yöneticisi) rigel olur
+  ln -sfn firefox-bin "$app/rigel"
+  # Firefox adı, logoları ve Mozilla adresleri omni.ja içinde Rigel'e çevrilir (python3 gerekir)
+  if command -v python3 >/dev/null; then
+    python3 -I "$ROOT/scripts/lib/rebrand.py" "$app" --kaynak "$ROOT" || uyari "Yeniden markalama başarısız; arayüzde bazı yerlerde Firefox adı görünebilir."
+  else
+    uyari "python3 bulunamadı: Firefox adı/logoları Rigel'e çevrilemedi (python3 kurup ./install.sh --guncelle çalıştırın)."
+  fi
   tamam "Rigel katmanı hazır"
 }
 

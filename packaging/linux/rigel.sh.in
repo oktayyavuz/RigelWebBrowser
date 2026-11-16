@@ -77,4 +77,6 @@ ident=()
 has_flag name "$@" || ident+=(--name rigel)
 has_flag class "$@" || ident+=(--class rigel)
 has_flag profile "$@" || ident+=(--profile "$PROFILE")
-exec "$APP/firefox" ${ident[@]+"${ident[@]}"} ${args[@]+"${args[@]}"} "$@"
+# "rigel" bağlantısı (firefox-bin'e) varsa süreç adı rigel olur; eski kurulumlarda firefox betiği kullanılır.
+BIN="$APP/rigel"; [[ -x $BIN ]] || BIN="$APP/firefox"
+exec "$BIN" ${ident[@]+"${ident[@]}"} ${args[@]+"${args[@]}"} "$@"

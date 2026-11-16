@@ -7,7 +7,7 @@ export const FTL_OVERRIDES = {
       // Hesaplar kapalı; bu kategoride yalnızca içe aktarma ve yedekleme kalıyor.
       "pane-sync-title3": "İçe aktarma ve yedekleme",
       // Güncelleyici yok (taşınabilir sürüm); kart yalnızca sürüm numarasını gösterir.
-      "update-application-heading": "\n    .description = Rigel, Firefox tabanlı bir tarayıcıdır.\n    .label = Rigel sürümü",
+      "update-application-heading": "\n    .description = Rigel, Gecko tabanlı bir tarayıcıdır.\n    .label = Rigel sürümü",
       "account-sync-section": "\n    .heading = İçe aktarma ve yedekleme",
       "pane-account-sync-title2": "\n    .title = İçe aktarma ve yedekleme",
     },

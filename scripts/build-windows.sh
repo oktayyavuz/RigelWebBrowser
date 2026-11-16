@@ -45,7 +45,7 @@ cp "$ROOT/vendor/fx-autoconfig/LICENSE" "$STAGE/licenses/LICENSE-fx-autoconfig"
 crlf() { sed 's/\r$//; s/$/\r/' "$1" > "$2"; }
 crlf "$ROOT/packaging/windows/Rigel.cmd" "$STAGE/Rigel.cmd"
 cat > "$WORK/README.txt" <<EOT
-Rigel $RIGEL_VER (Windows x64, taşınabilir) -- Firefox $FF_VER (tr) üzerine kurulu tarayıcı
+Rigel $RIGEL_VER (Windows x64, taşınabilir) -- Gecko $FF_VER (tr) tabanlı tarayıcı
 
 Başlatmak için:  Rigel.cmd  (çift tıklayın; adresle de çalışır: Rigel.cmd https://example.com)
 Profil:          %LOCALAPPDATA%\\Rigel\\profile  (RIGEL_PROFILE ortam değişkeniyle değiştirilebilir)
@@ -55,7 +55,8 @@ Rigel.cmd ilk açılışta (ve her güncellemede) arayüz dosyalarını profile 
 Kurulum programı (rigel-$RIGEL_VER-windows-x64-setup.exe) Başlat menüsü kısayolu ve kaldırıcı verir.
 Güncelleme otomatik değildir (DisableAppUpdate); yeni sürümü indirip üzerine açın.
 
-Firefox, Mozilla'nın resmî ikilisidir (SHA256'sı Mozilla'nın SHA256SUMS dosyasıyla doğrulanarak paketlendi).
+Rigel, Mozilla Firefox'un resmî ikilisini temel alır (SHA256'sı Mozilla'nın SHA256SUMS dosyasıyla doğrulanarak paketlendi);
+yalnızca marka adı, logolar ve Mozilla hizmet adresleri Rigel'e çevrilmiştir.
 Firefox, Mozilla Foundation'ın tescilli markasıdır; Rigel Mozilla ile bağlantılı değildir.
 Rigel kodu MPL-2.0 (LICENSE); fx-autoconfig MPL-2.0 (licenses\\LICENSE-fx-autoconfig).
 EOT

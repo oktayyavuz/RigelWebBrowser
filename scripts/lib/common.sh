@@ -118,7 +118,21 @@ rigel_katmani() {
   done
   # Oturum geri yükleme: "app/firefox" Rigel başlatıcısına yönlenen betik olur (../bin/rigel); ayrıntı packaging/linux/firefox-wrapper.sh
   install -m755 "$ROOT/packaging/linux/firefox-wrapper.sh" "$app/firefox"
+  rigel_marka "$app"
   return 0
+}
+
+# rigel_marka <firefox uygulama dizini>: omni.ja içindeki Firefox adı, logoları ve Mozilla adreslerini Rigel'e çevirir
+# (scripts/lib/rebrand.py; tekrar çalıştırılabilir). python3 zorunludur: markasız paket üretilmez.
+rigel_marka() {
+  command -v python3 >/dev/null || hata "python3 gerekli (omni.ja yeniden markalama)."
+  python3 -I "$ROOT/scripts/lib/rebrand.py" "$1" --kaynak "$ROOT" || hata "Yeniden markalama başarısız: $1"
+}
+
+# rigel_calistirilabilir <uygulama dizini>: "rigel" adlı çalıştırılabilir (Linux). firefox-bin'e göreli bağlantıdır;
+# süreç adı (top, görev yöneticisi) "rigel" görünür, kitaplıklar yine gerçek dosyanın yanından yüklenir.
+rigel_calistirilabilir() {
+  ln -sfn firefox-bin "$1/rigel"
 }
 
 # rigel_dosyalari <hedef kök>: <hedef>/rigel, <hedef>/utils, <hedef>/VERSION

@@ -6,6 +6,7 @@ pkgbase = rigel-browser-bin
 	arch = x86_64
 	license = MPL-2.0
 	license = MIT
+	makedepends = python
 	depends = alsa-lib
 	depends = dbus
 	depends = ffmpeg

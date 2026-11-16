@@ -54,7 +54,7 @@ inno_kapat() { WINEPREFIX="$WINEPREFIX_RIGEL" wineserver -k 2>/dev/null || true;
 # ---------- Simge (rcedit) ----------
 # Windows görev çubuğu/pencere simgesini firefox.exe içindeki kaynaktan alır; kısayol simgesi yetmez.
 # electron/rcedit v2.0.0 (etiketli sürüm; GitHub özet yayımlamıyor, SHA256 ilk indirmede sabitlendi) wine altında çalıştırılır.
-# Yan etki: firefox.exe'nin Mozilla imzası düşer (yalnızca simge kaynağı değişir). RIGEL_WINDOWS_ICON=0 ile kapatılır.
+# Simgenin yanında dosya özelliklerindeki ad (Görev Yöneticisi, "Birlikte aç") Rigel olur. Yan etki: firefox.exe'nin Mozilla imzası düşer. RIGEL_WINDOWS_ICON=0 ile kapatılır.
 RCEDIT_URL="https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
 RCEDIT_SHA256="3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a"
 
@@ -73,7 +73,9 @@ exe_simgesi() {
   yedek="$exe.orig"
   cp "$exe" "$yedek"
   if wine_calistir "$rc" "$(WINEPREFIX="$WINEPREFIX_RIGEL" winepath -w "$exe" 2>/dev/null)" \
-       --set-icon "$(WINEPREFIX="$WINEPREFIX_RIGEL" winepath -w "$ico" 2>/dev/null)" >/dev/null \
+       --set-icon "$(WINEPREFIX="$WINEPREFIX_RIGEL" winepath -w "$ico" 2>/dev/null)" \
+       --set-version-string FileDescription Rigel --set-version-string ProductName Rigel \
+       --set-version-string CompanyName Rigel --set-version-string InternalName Rigel >/dev/null \
      && [[ $(head -c2 "$exe") == MZ ]] && ! cmp -s "$exe" "$yedek"; then
     rm -f "$yedek"; return 0
   fi

@@ -24,6 +24,7 @@ optdepends=(
   'networkmanager: ağ durumu algılama'
   'hunspell-tr: Türkçe yazım denetimi'
 )
+makedepends=('python')   # omni.ja yeniden markalama (scripts/lib/rebrand.py)
 options=('!strip' '!debug')
 source=("RigelWebBrowser-${pkgver}.tar.gz::https://github.com/oktayyavuz/RigelWebBrowser/archive/refs/tags/v${pkgver}.tar.gz"
         "firefox-${_ffver}.tar.xz::https://archive.mozilla.org/pub/firefox/releases/${_ffver}/linux-x86_64/tr/firefox-${_ffver}.tar.xz")
@@ -55,6 +56,9 @@ package() {
   install -Dm644 "$_src/prefs/rigel.js" "$app/browser/defaults/preferences/rigel.js"
   # Oturum geri yükleme: çıplak "app/firefox" çağrısı /usr/bin/rigel'e yönlenir (packaging/linux/firefox-wrapper.sh)
   install -Dm755 "$_src/packaging/linux/firefox-wrapper.sh" "$app/firefox"
+  ln -sfn firefox-bin "$app/rigel"
+  # Firefox adı, logoları ve Mozilla adresleri omni.ja içinde Rigel'e çevrilir
+  python3 -I "$_src/scripts/lib/rebrand.py" "$app" --kaynak "$_src"
   for s in "$_src"/src/rigel/branding/content/icon*.png; do
     n="$(basename "$s" .png)"; n="${n#icon}"
     [[ $n =~ ^[0-9]+$ ]] && install -Dm644 "$s" "$app/browser/chrome/icons/default/default$n.png"
