@@ -203,11 +203,9 @@ function sekmeler() {
         control: toggle("rigel.groups.collapseOnSwitch", { get: () => getPref("rigel.groups.collapseOnSwitch", false) }) }),
       row({ id: "groupNew", label: "Yeni grup", desc: "Seçili sekmelerden grup oluştur; ad, renk ve alan seçilir.", keywords: "grup oluştur yeni klasör new group",
         control: btn("Grup oluştur", () => rigelApi()?.groups?.create?.(), "soft", "plus") })),
-    card("Bellek",
-      row({ id: "unload", label: "Bellek azalınca kullanılmayan sekmeleri uyut", desc: "Uyuyan sekme belleği boşaltır; başlığı kalır, tıklayınca yeniden yüklenir. Ses çalan sekmeler uyutulmaz.", keywords: "bellek ram uyut tasarruf memory unload performans",
-        control: toggle("browser.tabs.unloadOnLowMemory") }),
-      row({ id: "sleepNow", label: "Arka plandaki sekmeleri şimdi uyut", desc: "Görünen ve ses çalan sekmeler dışındakiler hemen uyutulur.", keywords: "uyut şimdi bellek boşalt sekme",
-        control: btn("Şimdi uyut", () => rigelApi()?.commands?.run("sleepTabs"), "soft", "moon") })),
+    card(null,
+      row({ id: "memLink", label: "Bellek", desc: "Sekme uyutma ve bellek tasarrufu ayarları Bellek bölümünde.", keywords: "memory ram",
+        control: h("a", { class: "btn soft", href: "#bellek" }, "Bellek ayarları") })),
   ];
 }
 
@@ -342,7 +340,7 @@ function ceviri() {
     card(null,
       row({ id: "trTo", label: "Hedef dil", desc: "\"Sayfayı çevir\" komutu (Alt T) sayfayı bu dile çevirir.", keywords: "çeviri dil hedef translate türkçe ingilizce",
         control: select(LANGS.map(t => [t, name(t)]), { get: () => getPref("rigel.translate.to", "tr"), set: v => setPref("rigel.translate.to", v), names: ["rigel.translate.to"] }) }),
-      row({ id: "trOn", label: "Sayfa çevirisi", desc: "Firefox'un cihazda çalışan çevirisi. Metin hiçbir sunucuya gönderilmez; dil paketleri ilk kullanımda indirilir.", keywords: "çeviri aç kapa translations cihaz",
+      row({ id: "trOn", label: "Sayfa çevirisi", desc: "Çeviri cihazında çalışır. Metin hiçbir sunucuya gönderilmez; dil paketleri ilk kullanımda indirilir.", keywords: "çeviri aç kapa translations cihaz",
         control: toggle("browser.translations.enable") }),
       row({ id: "trPopup", label: "Yabancı dilli sayfada çeviri öner", keywords: "çeviri öneri otomatik popup",
         control: toggle("browser.translations.automaticallyPopup") })),
@@ -469,10 +467,10 @@ function kisayollar() {
     }
     const ff = firefoxKeyFor(combo);
     assign(id, combo);
-    say(ff ? `${combo} Firefox'un kendi kısayoluyla (${ff}) çakışıyordu; Rigel'inki öncelik alır.` : null);
+    say(ff ? `${combo} tarayıcının kendi kısayoluyla (${ff}) çakışıyordu; Rigel'inki öncelik alır.` : null);
   }
 
-  function paint() {
+  let paint = function () {
     const o = overrides();
     list.replaceChildren(...cmds.map(c => {
       const keys = effective(c);
@@ -489,7 +487,22 @@ function kisayollar() {
           keys.length > 0 && h("button", { type: "button", class: "iconbtn", title: "Kısayolu kapat", "aria-label": `${c.label} kısayolunu kapat`, onclick: () => save(c.id, "") }, icon("close", 14)),
           Object.hasOwn(o, c.id) && h("button", { type: "button", class: "iconbtn", title: `Varsayılana dön (${defaultsOf(c).join(", ") || "yok"})`, "aria-label": `${c.label} kısayolunu sıfırla`, onclick: () => save(c.id, null) }, icon("undo", 14))));
     }));
-  }
+  };
+  const filter = h("input", { type: "search", class: "kfilter", placeholder: "Kısayollarda ara", spellcheck: "false", "aria-label": "Kısayollarda ara" });
+  const empty = h("p", { class: "hint", text: "Eşleşen eylem yok.", hidden: true });
+  const applyFilter = () => {
+    const words = fold(filter.value.trim()).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const r of list.children) {
+      const hay = fold(r.dataset.keywords || "");
+      r.hidden = !words.every(w => hay.includes(w));
+      if (!r.hidden) shown++;
+    }
+    empty.hidden = shown > 0;
+  };
+  filter.addEventListener("input", applyFilter);
+  const paintAll = paint;
+  paint = () => { paintAll(); applyFilter(); };
   paint();
   watch("rigel.keymap.custom", () => !recording && paint());
 
@@ -497,8 +510,8 @@ function kisayollar() {
     card(null,
       row({ id: "resetAll", label: "Tüm kısayolları sıfırla", desc: "Bütün eylemler varsayılan tuşlarına döner.", keywords: "kısayol tuş varsayılan sıfırla klavye",
         control: btn("Sıfırla", () => { setPref("rigel.keymap.custom", "{}"); say(null); }, "soft", "undo") }),
-      h("p", { class: "hint", text: "Eylemin yanındaki klavye düğmesine bas, sonra yeni tuşlara bas. Değişiklik hemen geçerli olur. Bir eyleme tek kısayol atanır; Firefox'un doğrudan işlediği bazı tuşlar eskisi gibi de çalışabilir." }),
-      notice, list),
+      h("p", { class: "hint", text: "Eylemin yanındaki klavye düğmesine bas, sonra yeni tuşlara bas. Değişiklik hemen geçerli olur. Bir eyleme tek kısayol atanır; Motorun doğrudan işlediği bazı tuşlar eskisi gibi de çalışabilir." }),
+      notice, filter, empty, list),
   ];
 }
 
@@ -541,7 +554,7 @@ function hakkinda() {
     card("Ayrıntılar",
       row({ id: "version", label: "Sürüm", keywords: "sürüm versiyon version gecko motor", control: h("span", { class: "val", text: version || "—" }) }),
       row({ id: "profile", label: "Profil klasörü", desc: "Ayarlar, geçmiş ve yer imleri burada durur.", keywords: "profil klasör dizin veri", control: h("code", { class: "path", text: profile }) }),
-      row({ id: "license", label: "Lisans", desc: "Rigel, Mozilla Public License 2.0 ile dağıtılır. Rigel, Mozilla Firefox üzerine kuruludur; Firefox adı ve logoları Mozilla Vakfının tescilli markalarıdır.", keywords: "lisans license mpl mozilla firefox açık kaynak", control: lic }),
+      row({ id: "license", label: "Lisans", desc: "Rigel, Mozilla Public License 2.0 ile dağıtılır. Rigel, Gecko motoru üzerine kuruludur; Mozilla ve Firefox adları ve logoları Mozilla Vakfının tescilli markalarıdır.", keywords: "lisans license mpl mozilla firefox açık kaynak", control: lic }),
       row({ id: "adv", label: "Gelişmiş ayarlar", desc: "Burada olmayan ayarlar için tarayıcının kendi ayar sayfası.", keywords: "gelişmiş ayarlar firefox about:preferences about:config",
         control: btn("about:preferences", openAdvanced, "soft", "external") })),
   ];
@@ -562,7 +575,7 @@ export const SECTIONS = [
   { id: "kisayollar", group: "kisisel", title: "Kısayollar", icon: "keyboard", description: "Klavye kısayollarını değiştir, kapat ya da sıfırla.", build: kisayollar },
   { id: "arama", group: "genel", title: "Arama", icon: "search", description: "Adres çubuğundan yapılan aramaların gideceği motor ve !kısayollar.", build: arama },
   { id: "baslangic", group: "genel", title: "Başlangıç", icon: "home", description: "Rigel açılınca ve yeni sekmede ne göreceğin.", build: baslangic },
-  { id: "sekmeler", group: "genel", title: "Sekmeler", icon: "tab", description: "Sekmelerin davranışı ve kullanılmayan sekmelerin uyutulması.", build: sekmeler },
+  { id: "sekmeler", group: "genel", title: "Sekmeler", icon: "tab", description: "Sekmelerin davranışı ve grupları. Uyutma için Bellek bölümüne bak.", build: sekmeler },
   { id: "bellek", group: "genel", title: "Bellek", icon: "cpu", description: "Süreç başına bellek kullanımı, kullanılmayan sekmeleri uyutma ve bellek tasarrufu.", build: bellek },
   { id: "ceviri", group: "genel", title: "Çeviri", icon: "translate", description: "Sayfa çevirisi ve hedef dil.", build: ceviri },
   { id: "gizlilik", group: "guvenlik", title: "Gizlilik", icon: "shield", description: "İzleme koruması, güvenli bağlantı, çerezler ve kapanışta temizlik.", build: gizlilik },

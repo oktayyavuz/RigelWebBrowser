@@ -23,9 +23,9 @@ nav.append(
   links,
   h("div", { class: "foot" },
     h("a", {
-      href: "#", class: "adv", title: "Firefox'un kendi Kitaplık penceresi",
+      href: "#", class: "adv", title: "Tarayıcının kendi Kitaplık penceresi",
       onclick: e => { e.preventDefault(); chromeWin()?.Rigel?.library?.openNative(view.native); },
-    }, icon("external", 15), "Firefox kitaplığı")));
+    }, icon("external", 15), "Klasik kitaplık")));
 
 async function route() {
   const [id, param = ""] = decodeURIComponent(location.hash.slice(1)).split("/");

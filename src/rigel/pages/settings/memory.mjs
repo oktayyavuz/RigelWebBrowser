@@ -13,7 +13,7 @@ const STYLE = `
 .memtable .kind { color: var(--text-dim); white-space: nowrap; width: 130px; }
 .memtable .name { max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .memtable .act { width: 84px; text-align: right; }
-.memtable .bar { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: var(--accent); opacity: .55; }
+.memtable .bar { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: var(--accent-fg); opacity: .7; }
 .memtable .btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .memtotal { display: flex; align-items: baseline; gap: 10px; padding: 12px 0 2px; }
 .memtotal b { font-size: 24px; font-variant-numeric: tabular-nums; }
@@ -172,6 +172,8 @@ export function bellek() {
         control: seg([[0, "Kapalı"], [10, "10 dk"], [30, "30 dk"], [60, "1 saat"], [120, "2 saat"]], {
           get: () => getPref(MINUTES_PREF, DEFAULT_MINUTES), set: v => setPref(MINUTES_PREF, +v), names: [MINUTES_PREF],
         }) }),
+      row({ id: "unloadLow", label: "Bellek azalınca da uyut", desc: "Sistem belleği azaldığında en az kullanılan sekmeler süreden bağımsız uyutulur. Ses çalan sekmeler uyutulmaz.",
+        keywords: "bellek azalınca düşük ram uyut unload low memory", control: toggle("browser.tabs.unloadOnLowMemory") }),
       row({ id: "neverSleep", label: "Asla uyutma listesi", desc: "Bu sitelerin sekmeleri (alt alan adları dahil) hiçbir zaman uyutulmaz; ör. e-posta, sohbet, canlı pano.",
         keywords: "asla uyutma liste site hariç istisna beyaz liste never sleep", control: neverBox(), stack: true })),
     card("Bellek tasarrufu",

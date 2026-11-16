@@ -29,7 +29,7 @@ export function uygulamalar() {
         c.icon ? h("img", { src: c.icon, width: 16, height: 16, alt: "", style: "align-self:center" }) : null,
         h("span", { class: "grow", style: "align-self:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap", title: c.title },
           h("b", { text: c.host }), " · ", c.title),
-        btn("Uygulama olarak kur", () => chromeWin()?.Rigel?.webapps?.install?.(c.tab), "", "plus")))
+        btn("Uygulama olarak kur", () => chromeWin()?.Rigel?.webapps?.install?.(c.tab), "soft", "plus")))
       : [h("p", { class: "hint", text: "Açık bir web sitesi yok. Kurmak istediğin siteyi (ör. web.whatsapp.com) bir sekmede aç; burada listelenir." })]));
   };
   paintSites();

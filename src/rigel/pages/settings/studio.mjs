@@ -63,7 +63,7 @@ function packPreview(pack) {
 
 function packCard(pack, onDelete) {
   const b = h("button", { type: "button", class: "pack", title: `${pack.name} paketini uygula`, onclick: () => applyWithMods(pack) },
-    packPreview(pack),
+    h("span", { class: "pprev" }, packPreview(pack)),
     h("span", { class: "pname" }, h("b", { text: pack.name }), pack.desc && h("small", { text: pack.desc }),
       pack.mods?.length && h("small", { class: "pmods", text: `+ ${pack.mods.length} mod` })));
   if (!onDelete) return b;
