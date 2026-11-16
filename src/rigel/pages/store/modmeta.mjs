@@ -123,7 +123,7 @@ export function ensureStyle(doc = document) {
     .rgcat svg { flex: none; }
     .rglm { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
     .rglm .g { display: inline-grid; place-items: center; width: 17px; height: 15px; border-radius: 4px; color: var(--text-faint, #888); opacity: .38; }
-    .rglm .g.on { color: var(--accent, #7c9cff); opacity: 1; }
+    .rglm .g.on { color: var(--accent-fg, #7c9cff); opacity: 1; }
     .rglm .g.cur { box-shadow: inset 0 0 0 1px var(--border-2, #555); opacity: 1; }
     .rglm .g.cur:not(.on) { color: var(--danger, #e5484d); }
     .rginert { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: color-mix(in srgb, #f2a06b 80%, var(--text, #eee)); }

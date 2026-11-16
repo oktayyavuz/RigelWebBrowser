@@ -19,7 +19,7 @@
   --color-accent-primary-hover: color-mix(in srgb, var(--accent) 86%, var(--text));
   --color-accent-primary-active: color-mix(in srgb, var(--accent) 74%, var(--text));
   --color-accent-primary-selected: var(--accent);
-  --link-color: var(--accent);
+  --link-color: var(--accent-fg);
   --link-color-hover: var(--accent-2);
   --link-color-active: var(--accent);
   --link-color-visited: var(--accent);
@@ -168,7 +168,7 @@ panelview .panel-subview-footer-button { background: transparent; border-top-col
 .popup-notification-header-container, .popup-notification-footer-container { color: var(--text); }
 .popup-notification-description { color: var(--text-dim); line-height: 1.45; }
 .popup-notification-description-name, .popup-notification-origin { color: var(--text); font-weight: 600; }
-.popup-notification-icon { color: var(--accent); fill: var(--accent); }
+.popup-notification-icon { color: var(--accent-fg); fill: var(--accent); }
 popupnotification .popup-notification-footer-container,
 .popup-notification-panel .popup-notification-footer { padding: 6px 16px 14px; }
 .popup-notification-panel .popup-notification-primary-button,
@@ -254,7 +254,7 @@ panel, menupopup, richlistbox, .panel-subviews { scrollbar-color: var(--border-2
 }
 #identity-popup-mainView .identity-popup-header, .identity-popup-section { color: var(--text); }
 :is(#identity-popup, #permission-popup, #trustpanel-popup) .panel-header { border-bottom-color: var(--border); }
-:is(#identity-popup, #permission-popup, #trustpanel-popup) :is(.text-link, a) { color: var(--accent); }
+:is(#identity-popup, #permission-popup, #trustpanel-popup) :is(.text-link, a) { color: var(--accent-fg); }
 :is(#identity-popup, #permission-popup, #trustpanel-popup) description:not(.text-link),
 #identity-popup-securityView-extended-info { color: var(--text-dim); }
 
@@ -325,7 +325,7 @@ notification-message {
   --button-border-color: transparent;
   --button-border-color-hover: transparent;
   --button-border-color-active: transparent;
-  --link-color: var(--accent);
+  --link-color: var(--accent-fg);
 }
 notification-message.infobar {
   background-color: var(--surface) !important;

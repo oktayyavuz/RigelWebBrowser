@@ -14,8 +14,8 @@
   --border: rgba(255, 255, 255, 0.07);
   --border-2: rgba(255, 255, 255, 0.12);
   --text: #e7ebf3;
-  --text-dim: #8d96a8;
-  --text-faint: #5a6273;
+  --text-dim: #9aa3b5;
+  --text-faint: #7b849a;
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
   --private: #a78bfa;
   --danger: #e5484d;
@@ -42,8 +42,8 @@
   --border: rgba(20, 30, 50, 0.09);
   --border-2: rgba(20, 30, 50, 0.16);
   --text: #141a26;
-  --text-dim: #4f5a6c;
-  --text-faint: #8a93a3;
+  --text-dim: #4a5568;
+  --text-faint: #697386;
   --shadow: 0 18px 50px rgba(20, 30, 50, 0.16);
   --scrim: rgba(20, 30, 50, 0.14);
   --scrim-soft: rgba(20, 30, 50, 0.08);
@@ -52,6 +52,8 @@
   --accent-ink: #ffffff;
   color-scheme: light;
 }
+/* Rigel sayfalarında (pencere dışı) kaydırma çubuğu: ince, koyu temada beyaz iz yok */
+:root:not([data-rigel-layout]) { scrollbar-color: var(--border-2) transparent; scrollbar-width: thin; }
 :root[data-rigel-accent="violet"] { --accent: #9b8cf0; --accent-2: #b9adf6; }
 :root[data-rigel-accent="green"] { --accent: #4fbf8f; --accent-2: #7fd6b0; }
 :root[data-rigel-accent="orange"] { --accent: #f2a06b; --accent-2: #f7bf96; }
@@ -62,6 +64,7 @@
 :root[data-rigel-accent="amber"] { --accent: #e9b44c; --accent-2: #f1cd85; }
 :root[data-rigel-accent="lime"] { --accent: #9ccf55; --accent-2: #bde08c; }
 :root[data-rigel-accent="slate"] { --accent: #a3adbf; --accent-2: #c3cad6; }
+:root[data-rigel-theme="light"] { --accent-fg: color-mix(in srgb, var(--accent) 62%, #000); }
 :root[data-rigel-theme="light"][data-rigel-accent="rigel"] { --accent: #3f86d6; --accent-2: #3d9fd0; }
 :root[data-rigel-theme="light"][data-rigel-accent="violet"] { --accent: #7c6ae6; }
 :root[data-rigel-theme="light"][data-rigel-accent="green"] { --accent: #239a68; }
@@ -74,6 +77,8 @@
 :root[data-rigel-theme="light"][data-rigel-accent="lime"] { --accent: #5a9417; }
 :root[data-rigel-theme="light"][data-rigel-accent="slate"] { --accent: #556074; }
 :root {
+  /* Yazı ve simge olarak kullanılan vurgu: açık temada açık renkli vurgu (sarı gibi) okunsun diye koyulaştırılır. */
+  --accent-fg: var(--accent);
   --active: color-mix(in srgb, var(--accent) 15%, transparent);
   --accent-wash: color-mix(in srgb, var(--accent) 8%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);

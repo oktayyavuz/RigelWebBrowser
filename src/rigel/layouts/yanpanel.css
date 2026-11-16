@@ -234,11 +234,15 @@
   .tabbrowser-tab:hover .tab-close-button {
     opacity: 1;
   }
+  /* Seçili sekme de kapat düğmesi için yer ayırmasın: başlıklar aynı genişlikte kırpılsın */
+  .tabbrowser-tab:not([pinned]):not(:hover) .tab-close-button {
+    display: none !important;
+  }
   .tab-close-button:hover {
     background: var(--hover) !important;
   }
   .tab-audio-button {
-    color: var(--accent) !important;
+    color: var(--accent-fg) !important;
   }
   .tabbrowser-tab[pending] :is(.tab-icon-image, .tab-label) {
     opacity: 0.45;
@@ -364,7 +368,7 @@
   background: linear-gradient(var(--accent), var(--accent)) left center / 2px 70% no-repeat !important;
 }
 :root[data-rigel-layout="yanpanel"][rigel-tabstyle="cizgi"] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-label {
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
 }
 :root[data-rigel-layout="yanpanel"][rigel-tabstyle="duz"] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]) .tab-background:is([selected], [multiselected]) {
   background: color-mix(in srgb, var(--text) 10%, transparent) !important;

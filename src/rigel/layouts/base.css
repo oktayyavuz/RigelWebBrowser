@@ -1,6 +1,16 @@
 /* Tüm düzenlerin ortak katmanı. Her zaman yüklüdür; kurallar yalnız bir düzen etkinken
    (kökte data-rigel-layout varken) geçerlidir. Düzene özgü stiller layouts/<ad>.css içinde. */
 
+/* Kaydırma çubukları: koyu temada beyaz iz görünmesin; ince ve Rigel renginde */
+:root[data-rigel-layout]:not([data-rigel-layout="ada"]) :is(#tabbrowser-arrowscrollbox, #vertical-tabs, #PlacesToolbarItems, #pinned-tabs-container, #personal-bookmarks) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-2) transparent;
+}
+:root[data-rigel-layout]:not([data-rigel-layout="ada"]) :is(#tabbrowser-arrowscrollbox, #pinned-tabs-container)::part(scrollbox) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-2) transparent;
+}
+
 :root[data-rigel-layout] {
   /* Firefox belirteçlerini Rigel renklerine bağla */
   --toolbar-bgcolor: var(--bar);
@@ -190,7 +200,7 @@
   color: var(--text) !important;
 }
 .rigel-tool.on {
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
   background: var(--active) !important;
 }
 .rigel-tool:disabled {

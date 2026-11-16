@@ -40,7 +40,7 @@
     text-overflow: ellipsis;
   }
   .lock {
-    color: var(--accent);
+    color: var(--accent-fg);
     display: grid;
   }
 }
@@ -137,7 +137,7 @@
     display: grid;
     place-items: center;
     background: var(--surface-2);
-    color: var(--accent);
+    color: var(--accent-fg);
   }
   .lbl {
     max-width: 190px;

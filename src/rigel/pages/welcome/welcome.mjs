@@ -269,7 +269,7 @@ function layoutScene() {
   refresh();
   watch("rigel.layout", refresh);
   return h("div", { class: "wrap w-wide" },
-    head("Rigel nasıl görünsün?", "Seçtiğin düzen pencereye hemen uygulanır. İstediğin an <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>L</kbd> ile değiştir."),
+    head("Rigel nasıl görünsün?", "Seçtiğin düzen pencereye hemen uygulanır. İstediğin an <span class="nb"><kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>L</kbd></span> ile değiştir."),
     h("div", { class: "content layoutgrid" }, list, h("div", { class: "pvcol" }, big, caption)),
     actions());
 }

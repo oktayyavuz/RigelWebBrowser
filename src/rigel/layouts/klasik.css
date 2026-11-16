@@ -112,7 +112,7 @@
     background: var(--hover) !important;
   }
   .tab-audio-button {
-    color: var(--accent) !important;
+    color: var(--accent-fg) !important;
   }
 }
 /* Sabitlenmişlerin ardından küçük boşluk */
@@ -196,7 +196,7 @@
   background: linear-gradient(var(--accent), var(--accent)) center bottom / calc(100% - 16px) 2px no-repeat !important;
 }
 :root[data-rigel-layout="klasik"][rigel-tabstyle="cizgi"] .tabbrowser-tab[selected] .tab-label {
-  color: var(--accent) !important;
+  color: var(--accent-fg) !important;
 }
 :root[data-rigel-layout="klasik"][rigel-tabstyle="duz"] .tabbrowser-tab .tab-background {
   border-radius: var(--rigel-radius-sm, 7px) !important;
