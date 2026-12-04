@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Odak oturumunda engellenen siteler için sayfa. Adres: chrome://userscripts/content/focus/blocked.html?u=<engellenen adres> -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odak oturumu</title>
+  <link rel="stylesheet" href="chrome://userscripts/content/theme/tokens.css">
+  <link rel="stylesheet" href="blocked.css">
+  <script type="module" src="chrome://userscripts/content/theme/page.mjs"></script>
+  <script type="module" src="blocked.mjs"></script>
+</head>
+<body>
+  <main>
+    <div class="ring" aria-hidden="true">
+      <svg width="132" height="132" viewBox="0 0 132 132" fill="none">
+        <circle cx="66" cy="66" r="60" stroke="var(--border-2)" stroke-width="4"/>
+        <circle id="arc" cx="66" cy="66" r="60" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"
+          stroke-dasharray="377" stroke-dashoffset="0" transform="rotate(-90 66 66)"/>
+      </svg>
+      <span id="time" class="time">--:--</span>
+    </div>
+    <h1 id="title">Odak oturumu sürüyor</h1>
+    <p class="lead"><b id="host"></b> bu oturum boyunca engelli.</p>
+    <div class="actions">
+      <button id="back" type="button" class="btn">Geri dön</button>
+      <button id="end" type="button" class="btn quiet">Oturumu bitir</button>
+    </div>
+    <div id="confirm" class="confirm" hidden>
+      <span>Oturum erken bitsin mi?</span>
+      <button id="yes" type="button" class="btn danger">Evet, bitir</button>
+      <button id="no" type="button" class="btn quiet">Vazgeç</button>
+    </div>
+    <p id="after" class="after" hidden>Oturum bitti. <a id="go" href="#">Siteye git</a></p>
+  </main>
+</body>
+</html>

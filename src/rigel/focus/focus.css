@@ -1,0 +1,18 @@
+/* Odak oturumu geri sayım hapı: sol altta yüzer (Ada adası üstte ortada, sağ üst pencere denetimleri). */
+#rigel-focus-chip {
+  position: fixed; left: 14px; bottom: 14px; z-index: 2147483000;
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; margin: 0;
+  border: 1px solid var(--border-2, rgba(255, 255, 255, 0.12)); border-radius: 999px;
+  background: color-mix(in srgb, var(--surface, #151b27) 92%, transparent); color: var(--text, #e7ebf3);
+  font: 600 12.5px/1 var(--font, system-ui); box-shadow: var(--shadow-sm, 0 6px 20px rgba(0, 0, 0, 0.25));
+  backdrop-filter: blur(10px); cursor: pointer;
+  transition: border-color 160ms, transform 160ms;
+}
+#rigel-focus-chip:hover { border-color: var(--accent, #5fa9dd); }
+#rigel-focus-chip:active { transform: scale(0.97); }
+#rigel-focus-chip:focus-visible { outline: 2px solid var(--accent, #5fa9dd); outline-offset: 2px; }
+#rigel-focus-chip .rgl-fc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #5fa9dd); box-shadow: 0 0 8px var(--accent, #5fa9dd); }
+#rigel-focus-chip .rgl-fc-label { color: var(--text-dim, #9aa3b5); font-weight: 500; }
+#rigel-focus-chip .rgl-fc-time { font-variant-numeric: tabular-nums; letter-spacing: 0.2px; }
+:root[inDOMFullscreen] #rigel-focus-chip, :root[rigel-cinema] #rigel-focus-chip { opacity: 0.55; }
+:root[inDOMFullscreen] #rigel-focus-chip { display: none; }

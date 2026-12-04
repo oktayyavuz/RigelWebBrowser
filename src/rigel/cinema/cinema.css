@@ -1,0 +1,80 @@
+/* Sinema modu: tarayıcı arayüzü gizlenir, içerik tam pencereyi kaplar, sağ üstte ince denetim hapı. */
+:root[rigel-cinema]:not([inDOMFullscreen]) :is(#navigator-toolbox, #PersonalToolbar, #rigel-dock, #sidebar-container, #rigel-wp-rail, #rigel-wp-panel) {
+  display: none !important;
+}
+:root[rigel-cinema] :is(#tabbrowser-tabbox, #browser) {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+:root[rigel-cinema] #tabbrowser-tabpanels :is(.browserContainer, .browserStack) {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#rigel-cinema-bar {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 2147483001;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 16, 22, 0.86);
+  color: #f3f5fa;
+  font: 600 12.5px/1 var(--font, system-ui);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0.14;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+#rigel-cinema-bar:hover,
+#rigel-cinema-bar:focus-within,
+#rigel-cinema-bar[data-peek] {
+  opacity: 1;
+}
+#rigel-cinema-bar button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+#rigel-cinema-bar button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+#rigel-cinema-bar button:focus-visible {
+  outline: 2px solid var(--accent, #5fa9dd);
+  outline-offset: 1px;
+}
+#rigel-cinema-bar .rgl-cm-rate {
+  min-width: 44px;
+  color: var(--accent, #5fa9dd);
+}
+#rigel-cinema-bar .rgl-cm-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 2px;
+}
+#rigel-cinema-bar .rgl-cm-exit {
+  padding: 0 9px;
+}
+:root[inDOMFullscreen] #rigel-cinema-bar {
+  display: none;
+}
