@@ -16,7 +16,7 @@ const PREF = "rigel.webpanels";
 const RAIL_PREF = "rigel.webpanels.rail";
 const SHEET = "chrome://userscripts/content/webpanels/panels.css";
 const SVG = "http://www.w3.org/2000/svg";
-const MOBILE_UA = "Mozilla/5.0 (Android 14; Mobile; rv:158.0) Gecko/158.0 Firefox/158.0";
+const MOBILE_UA = "Mozilla/5.0 (Android 14; Mobile; rv:161.0) Gecko/161.0 Firefox/161.0";
 const MIN_W = 300;
 const DEFAULT_W = 380;
 
