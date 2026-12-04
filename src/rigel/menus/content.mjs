@@ -132,7 +132,7 @@ export function init(win) {
     }
   }), "context-copylink");
   const cleanPage = add(item("rigel-ctx-cleanpage", "Temiz adresi kopyala", () => {
-    const u = win.gBrowser.selectedBrowser?.currentURI?.spec;
+    const u = win.gContextMenu?.browser?.currentURI?.spec ?? win.gBrowser.selectedBrowser?.currentURI?.spec;
     if (u) {
       copyText(cleanUrl(u));
       R()?.toast?.("Temiz adres kopyalandı");
@@ -212,11 +212,13 @@ export function init(win) {
     spaceMenu.hidden = !(webLink && spaces.length > 1);
     cleanLink.hidden = !(webLink && !!stripTracking(cm.linkURL));
 
-    const pageUrl = win.gBrowser.selectedBrowser?.currentURI?.spec ?? "";
+    const targetBrowser = cm.browser ?? win.gBrowser.selectedBrowser;
+    const pageUrl = targetBrowser?.currentURI?.spec ?? "";
+    const inMainTab = targetBrowser === win.gBrowser.selectedBrowser;
     const plainPage = !cm.onLink && !cm.onImage && !cm.onVideo && !cm.onAudio && !cm.onCanvas
       && !cm.onTextInput && !cm.onEditable && !cm.isContentSelected && !cm.inSyntheticDoc && isHttp(pageUrl);
     cleanPage.hidden = !plainPage;
-    translate.hidden = !plainPage;
+    translate.hidden = !(plainPage && inMainTab);
     if (plainPage) {
       const lbl = R()?.commands?.list?.()?.find?.((c) => c.id === "translate")?.label;
       setLabel(translate, lbl || "Sayfayı çevir");

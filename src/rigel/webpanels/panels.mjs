@@ -19,7 +19,6 @@ const SVG = "http://www.w3.org/2000/svg";
 const MOBILE_UA = "Mozilla/5.0 (Android 14; Mobile; rv:158.0) Gecko/158.0 Firefox/158.0";
 const MIN_W = 300;
 const DEFAULT_W = 380;
-const POLL_MS = 4000;
 
 const EXTRA = {
   phone: '<rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M11 17.5h2"/>',
@@ -170,6 +169,11 @@ export function init(win) {
         class: "rgl-wp-btn", "data-id": p.id, title: p.title + (n ? ` (${n})` : ""), "aria-label": p.title,
         "aria-pressed": String(openId === p.id),
         onclick: () => togglePanel(p.id),
+        oncontextmenu: e => {
+          e.preventDefault();
+          e.stopPropagation();
+          openRailMenu(e, p.id);
+        },
         onauxclick: e => {
           if (e.button === 1) sleep(p.id);
         },
@@ -195,8 +199,8 @@ export function init(win) {
     const b = doc.createXULElement("browser");
     for (const [k, v] of Object.entries({
       type: "content", remote: "true", maychangeremoteness: "true", messagemanagergroup: "browsers",
-      autoscroll: "false", nodefaultsrc: "true", tooltip: "aHTMLTooltip", flex: "1", class: "rgl-wp-browser",
-      "data-panel": p.id,
+      autoscroll: "false", nodefaultsrc: "true", tooltip: "aHTMLTooltip", context: "contentAreaContextMenu",
+      flex: "1", class: "rgl-wp-browser", "data-panel": p.id,
     })) b.setAttribute(k, v);
     b.hidden = openId !== p.id;
     stack.append(b);
@@ -214,14 +218,21 @@ export function init(win) {
       QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
       onLocationChange: () => win.setTimeout(() => {
         if (p.muted && !b.audioMuted) setMuted(b, true);
+        pollTitle(p.id);
         renderBar();
       }, 0),
+      onStateChange: (_wp, _req, flags) => {
+        const { STATE_STOP, STATE_IS_DOCUMENT } = Ci.nsIWebProgressListener;
+        if ((flags & STATE_STOP) && (flags & STATE_IS_DOCUMENT)) pollTitle(p.id);
+      },
     };
     try {
-      b.webProgress.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_LOCATION);
+      b.webProgress.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_LOCATION | Ci.nsIWebProgress.NOTIFY_STATE_DOCUMENT);
       entry.listener = listener;
     } catch {}
-    b.addEventListener("pagetitlechanged", () => pollTitle(p.id));
+    const onTitle = () => pollTitle(p.id);
+    b.addEventListener("pagetitlechanged", onTitle);
+    b.addEventListener("DOMTitleChanged", onTitle);
     b.fixupAndLoadURIString(p.url, { triggeringPrincipal: system });
     if (!p.live) {
       p.live = true;
@@ -260,11 +271,86 @@ export function init(win) {
       if (openId === id) renderBar();
     }
   }
-  const pollAll = () => {
-    for (const id of browsers.keys()) pollTitle(id);
-  };
-  const timer = win.setInterval(pollAll, POLL_MS);
-  d.add(() => win.clearInterval(timer));
+
+  // --- Şerit sağ tık menüsü -------------------------------------------------------------
+  let railMenu = null;
+  function closeRailMenu() {
+    if (!railMenu) return;
+    railMenu.remove();
+    railMenu = null;
+    win.removeEventListener("mousedown", onRailMenuOutside, true);
+    win.removeEventListener("keydown", onRailMenuKey, true);
+    win.removeEventListener("blur", closeRailMenu);
+  }
+  function onRailMenuOutside(e) {
+    if (railMenu && !railMenu.contains(e.target)) closeRailMenu();
+  }
+  function onRailMenuKey(e) {
+    if (railMenu && e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      closeRailMenu();
+    }
+  }
+  d.add(closeRailMenu);
+
+  function toggleMute(p) {
+    const b = browsers.get(p.id)?.b;
+    p.muted = !p.muted;
+    if (b) setMuted(b, p.muted);
+    save();
+    if (openId === p.id) renderBar();
+  }
+  function toggleMobile(p) {
+    const b = browsers.get(p.id)?.b;
+    p.mobile = !p.mobile;
+    save();
+    if (b) {
+      try { b.browsingContext.customUserAgent = p.mobile ? MOBILE_UA : ""; } catch {}
+      b.reload();
+    }
+    if (openId === p.id) renderBar();
+  }
+
+  function openRailMenu(e, id) {
+    closeRailMenu();
+    const p = byId(id);
+    if (!p) return;
+    const b = browsers.get(p.id)?.b;
+    const live = !!b;
+    const items = [
+      { label: openId === p.id ? "Paneli gizle" : "Paneli aç", icon: "rail", run: () => togglePanel(p.id) },
+      live && { label: "Yenile", icon: "reload", run: () => b.reload() },
+      { label: "Sekmede aç", icon: "external", run: () => win.openTrustedLinkIn(b?.currentURI?.spec || p.url, "tab") },
+      { label: "Adresi kopyala", icon: "link", run: () => {
+        Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(b?.currentURI?.spec || p.url);
+        toast("Adres kopyalandı");
+      } },
+      { label: p.mobile ? "Masaüstü görünümü" : "Mobil görünüm", icon: "phone", run: () => toggleMobile(p) },
+      { label: p.muted ? "Sesi aç" : "Sesi kapat", icon: p.muted ? "volume" : "volumeOff", run: () => toggleMute(p) },
+      live && { label: "Uyut (belleği boşalt)", icon: "moon", run: () => sleep(p.id) },
+      { label: "Panelden kaldır", icon: "trash", danger: true, run: () => confirmRemove(p.id) },
+    ].filter(Boolean);
+    railMenu = el(doc, "div", { class: "rgl-menu", role: "menu" });
+    for (const a of items) {
+      if (a.danger) railMenu.append(el(doc, "span", { class: "sep" }));
+      railMenu.append(el(doc, "button", {
+        role: "menuitem", class: a.danger ? "danger" : "",
+        onclick: ev => {
+          ev.stopPropagation();
+          closeRailMenu();
+          a.run();
+        },
+      }, ic(doc, a.icon, 15), el(doc, "span", { class: "l", text: a.label })));
+    }
+    doc.documentElement.append(railMenu);
+    const r = railMenu.getBoundingClientRect();
+    railMenu.style.left = Math.max(6, Math.min(e.clientX - r.width, win.innerWidth - r.width - 6)) + "px";
+    railMenu.style.top = Math.max(6, Math.min(e.clientY, win.innerHeight - r.height - 6)) + "px";
+    win.addEventListener("mousedown", onRailMenuOutside, true);
+    win.addEventListener("keydown", onRailMenuKey, true);
+    win.addEventListener("blur", closeRailMenu);
+  }
 
   // --- Panel çubuğu ---------------------------------------------------------------------
   function renderBar() {
