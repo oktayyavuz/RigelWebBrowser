@@ -1,7 +1,7 @@
 // Ayarlar › Bellek: otomatik uyutma, "asla uyutma" listesi, bellek tasarrufu profili, süreç başına canlı bellek tablosu.
 import { h, icon, row, card, getPref, setPref, seg, toggle, watch, onDispose, chromeWin, notify } from "./ui.mjs";
 import { MINUTES_PREF, NEVER_PREF, DEFAULT_MINUTES, neverSites, setNeverSites } from "chrome://userscripts/content/memory/unload.mjs";
-import { SAVER_PREF, setSaver } from "chrome://userscripts/content/memory/saver.mjs";
+import { SAVER_PREF, MODE_PREF, modeOf, setMode } from "chrome://userscripts/content/memory/saver.mjs";
 
 const btn = (text, onclick, cls = "soft", ic) => h("button", { type: "button", class: "btn " + cls, onclick }, ic && icon(ic, 14), text);
 
@@ -164,12 +164,16 @@ export function bellek() {
     const n = win()?.Rigel?.memory?.freeNow?.() ?? 0;
     notify(n ? `${n} sekme uyutuldu, bellek boşaltılıyor` : "Bellek boşaltılıyor");
   }, "soft", "moon");
+  const dedupe = btn("Yinelenenleri kapat", () => {
+    const n = win()?.Rigel?.memory?.closeDuplicates?.() ?? 0;
+    notify(n ? `${n} yinelenen sekme kapatıldı` : "Yinelenen sekme yok");
+  }, "soft", "close");
   return [
     usageCard(),
     card("Otomatik uyutma",
       row({ id: "autoUnload", label: "Kullanılmayan sekmeleri uyut", desc: "Seçtiğin süre boyunca açılmayan sekmelerin belleği boşaltılır; başlığı kalır, tıklayınca yeniden yüklenir. Seçili, sabitlenmiş, ses çalan, resim içinde resim, formu doldurulmuş sekmeler ve web uygulamaları uyutulmaz.",
         keywords: "uyut otomatik kullanılmayan sekme bellek ram süre dakika unload", stack: true,
-        control: seg([[0, "Kapalı"], [10, "10 dk"], [30, "30 dk"], [60, "1 saat"], [120, "2 saat"]], {
+        control: seg([[0, "Kapalı"], [5, "5 dk"], [10, "10 dk"], [30, "30 dk"], [60, "1 saat"], [120, "2 saat"]], {
           get: () => getPref(MINUTES_PREF, DEFAULT_MINUTES), set: v => setPref(MINUTES_PREF, +v), names: [MINUTES_PREF],
         }) }),
       row({ id: "unloadLow", label: "Bellek azalınca da uyut", desc: "Sistem belleği azaldığında en az kullanılan sekmeler süreden bağımsız uyutulur. Ses çalan sekmeler uyutulmaz.",
@@ -177,10 +181,14 @@ export function bellek() {
       row({ id: "neverSleep", label: "Asla uyutma listesi", desc: "Bu sitelerin sekmeleri (alt alan adları dahil) hiçbir zaman uyutulmaz; ör. e-posta, sohbet, canlı pano.",
         keywords: "asla uyutma liste site hariç istisna beyaz liste never sleep", control: neverBox(), stack: true })),
     card("Bellek tasarrufu",
-      row({ id: "saver", label: "Bellek tasarrufu profili", restart: true,
-        desc: "Açıkken: bilinmeyen siteler ortak süreçleri paylaşır (giriş yaptığın siteler yine ayrı süreçte kalır), geri/ileri önbelleği küçülür, hazır bekleyen süreç açılmaz, önbellekler kısılır. RAM azalır; sekme açılışı ve geri dönüş biraz yavaşlayabilir.",
-        keywords: "bellek tasarrufu ram düşür süreç yalıtım fission bfcache önbellek profil",
-        control: toggle(SAVER_PREF, { get: () => getPref(SAVER_PREF, false), set: v => setSaver(v), names: [SAVER_PREF] }) }),
+      row({ id: "saver", label: "Bellek tasarrufu kademesi", restart: true, stack: true,
+        desc: "Dengeli: site yalıtımını korur, hazır bekleyen boş süreçleri kapatır ve resim/geri-ileri önbelleklerini kısar. Agresif: bilinmeyen siteler ortak süreçleri paylaşır (giriş yapılanlar yine ayrı kalır) ve önbellekler en aza iner.",
+        keywords: "bellek tasarrufu ram düşür süreç yalıtım fission bfcache önbellek profil dengeli agresif",
+        control: seg([["off", "Standart"], ["balanced", "Dengeli"], ["aggressive", "Agresif"]], {
+          get: () => modeOf(), set: v => setMode(v), names: [MODE_PREF, SAVER_PREF],
+        }) }),
+      row({ id: "dedupeTabs", label: "Yinelenen sekmeleri temizle", desc: "Aynı adresten birden çok açık olan sekmelerin fazlalıklarını kapatır; seçili, sabitlenmiş, sesli ve formlu sekmeler korunur.",
+        keywords: "yinelenen kopya sekme kapat temizle duplicate", control: dedupe }),
       row({ id: "freeNow", label: "Şimdi boşalt", desc: "Arka plandaki sekmeleri uyutur ve tüm süreçlerden kullanılmayan belleği geri ister.",
         keywords: "boşalt şimdi bellek temizle heap gc", control: free })),
   ];

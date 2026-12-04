@@ -31,5 +31,12 @@ mkdir -p profile/chrome/CSS profile/chrome/resources
 mkdir -p firefox/browser/defaults/preferences
 rm -f firefox/defaults/pref/rigel.js
 cp "$ROOT/prefs/rigel.js" firefox/browser/defaults/preferences/rigel.js
+cat > firefox/browser/defaults/preferences/rigel-dev.js <<'EOF'
+// Yalnız proto geliştirme kurulumu için chrome/uzak hata ayıklama tercihleri.
+pref("devtools.chrome.enabled", true);
+pref("devtools.debugger.remote-enabled", true);
+pref("devtools.debugger.prompt-connection", false);
+pref("browser.dom.window.dump.enabled", true);
+EOF
 
 echo "Hazır. Çalıştır: proto/run.sh  (görev çubuğu ikonu için bir kez: packaging/linux/install-dev.sh)"

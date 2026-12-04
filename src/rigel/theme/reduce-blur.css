@@ -1,0 +1,11 @@
+/* data-rigel-no-blur (theme/reducemotion.mjs): tüm chrome ve mod cam/bulanıklık efektlerini kapatır.
+   USER_SHEET olarak yüklendiğinden ve yüksek seçici gücü kullandığından modların !important blur kurallarını da geçer. */
+:root:root:root:root[data-rigel-no-blur] {
+  --rigel-glass-filter: none !important;
+}
+:root:root:root:root[data-rigel-no-blur],
+:root:root:root:root[data-rigel-no-blur] *,
+:root:root:root:root[data-rigel-no-blur] *::before,
+:root:root:root:root[data-rigel-no-blur] *::after {
+  backdrop-filter: none !important;
+}

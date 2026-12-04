@@ -3,12 +3,9 @@
 // bunlar *varsayılan* değerlerdir, kullanıcının ayarlardan yaptığı değişiklikler kalıcı olur.
 // (user.js kullanılmaz; o her açılışta kullanıcının seçimlerini ezerdi.)
 
-// Geliştirme: Browser Toolbox ve chrome hata ayıklama
-pref("devtools.chrome.enabled", true);
-pref("devtools.debugger.remote-enabled", true);
-pref("devtools.debugger.prompt-connection", false);
-pref("browser.dom.window.dump.enabled", true);
-// Geliştirici araçları (F12) sağda açılır, altta değil
+// Geliştirici araçları (F12) sağda açılır, altta değil.
+// Uzak hata ayıklama (devtools.debugger.remote-enabled / prompt-connection) üretim profilinde kapalı kalır;
+// geliştirme ortamı için proto/setup.sh profiline yazılır.
 pref("devtools.toolbox.host", "right");
 
 // İlk açılış gürültüsü
@@ -68,6 +65,8 @@ pref("browser.taskbarTabs.enabled", true);
 
 // Animasyonları azalt: auto (sistemi izle) | on | off
 pref("rigel.reduceMotion", "auto");
+// Bulanıklık ve cam efektlerini kapat (WebRender yükünü düşürür)
+pref("rigel.reduceBlur", false);
 
 // Gizlilik
 pref("privacy.globalprivacycontrol.enabled", true);
@@ -99,6 +98,9 @@ pref("rigel.memory.neverSites", "[]");
 // vazgeçilir (giriş yapılan, izin verilen, COOP kullanan siteler yine ayrı süreçte kalır).
 // Geri/ileri önbelleğini 4 sayfaya ve 10 dakikaya indirmek ile kapalı sekme geçmişini kısmak tek başına ölçülebilir kazanç
 // vermedi; bu yüzden varsayılana alınmadı (profilde yalnız geri/ileri önbelleği 1'e iner).
+// Bellek tasarrufu kademesi (memory/saver.mjs): off (Standart) | balanced (Dengeli) | aggressive (Agresif).
+// Eski boolean tercih rigel.memory.saver uyumluluk için korunur.
+pref("rigel.memory.mode", "off");
 pref("rigel.memory.saver", false);
 
 // Medya: VA-API donanım çözme

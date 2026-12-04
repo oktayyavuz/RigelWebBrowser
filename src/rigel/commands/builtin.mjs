@@ -83,6 +83,10 @@ export function registerBuiltins(win, registry) {
     const n = R().memory?.freeNow?.() ?? 0;
     toast(win, n ? `${n} sekme uyutuldu, bellek boşaltılıyor` : "Bellek boşaltılıyor");
   }, { sub: "arka plan sekmelerini uyutur" });
+  C("closeDuplicateTabs", "Yinelenen sekmeleri kapat", "copy", () => {
+    const n = R().memory?.closeDuplicates?.() ?? 0;
+    toast(win, n ? `${n} yinelenen sekme kapatıldı` : "Yinelenen sekme yok");
+  }, { sub: "aynı adresteki kopyaları temizler" });
   C("neverSleepSite", () => (R().memory?.isNever(selHost()) ? "Bu site uyutulabilsin" : "Bu siteyi asla uyutma"), "moon", () => {
     const mem = R().memory;
     const on = mem?.toggleNever(selHost());
