@@ -88,7 +88,7 @@
 
 .rgl-pal-list {
   flex: 1 1 auto;
-  max-height: 380px;
+  max-height: min(480px, 60vh);
   overflow-y: auto;
   padding: 6px;
   scrollbar-width: thin;
@@ -126,11 +126,18 @@
   & .t { grid-column: 2; grid-row: 1; line-height: 1.3; }
   & .sub { grid-column: 2; grid-row: 2; max-width: none; font-size: 11.5px; line-height: 1.3; }
 }
+/* Hesap ve birim sonucu: sonuç büyük, altında girdinin nasıl okunduğu. */
+.rgl-pal-row.two.calc {
+  height: 58px;
+  & .t { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  & .sub { font-size: 12px; font-variant-numeric: tabular-nums; }
+}
 .rgl-pal-empty { color: var(--text-faint); text-align: center; padding: 22px 0; }
 
 .rgl-pal-foot {
   display: flex;
-  gap: 14px;
+  gap: 16px;
+  min-height: 18px;
   padding: 9px 14px;
   border-top: 1px solid var(--border);
   font-size: 11.5px;
