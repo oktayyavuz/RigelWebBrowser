@@ -59,6 +59,7 @@ pref("rigel.notifications.hideContent", false);
 pref("rigel.notifications.onlyWithTab", false);
 pref("rigel.notifications.merge", true);
 pref("rigel.notifications.sites", "{}");
+pref("rigel.notifications.quiet", false);
 
 // Web uygulamaları: Firefox'un yerleşik "Taskbar Tabs" özelliği (Uygulama olarak kur; webapps/api.mjs)
 pref("browser.taskbarTabs.enabled", true);
@@ -185,6 +186,8 @@ pref("rigel.groups.collapseOnSwitch", false);
 // Arayüz: alan seçici (auto|icon|full|hidden) ve sade adres görünümü
 pref("rigel.spaces.switcher", "auto");
 pref("rigel.urlbar.simple", true);
+// Çalışma kipleri (modes/): şeritteki gösterge auto (Günlük'te gizli) | always | hidden
+pref("rigel.modes.chip", "auto");
 // Bölünmüş görünüm: soldaki sayfanın payı (33 | 50 | 67) ve kayıtlı ikililer
 pref("rigel.split.ratio", 50);
 pref("rigel.split.pairs", "[]");

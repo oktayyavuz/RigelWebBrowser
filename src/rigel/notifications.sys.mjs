@@ -9,6 +9,7 @@
 // Ayarlar (tercihler):
 //   rigel.notifications.hideContent   genel: içerik gizli (varsayılan kapalı)
 //   rigel.notifications.onlyWithTab   genel: yalnız sitenin sekmesi açıkken göster (varsayılan kapalı)
+//   rigel.notifications.quiet         sessiz: web bildirimleri gösterilmez (varsayılan kapalı)
 //   rigel.notifications.sites         JSON { "<köken>": { hide: bool, tabOnly: bool } }; olmayan alan genel değeri izler
 
 import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
@@ -18,6 +19,7 @@ const CLASS_ID = Components.ID("{4c1e6b0a-6f6d-4f1e-9a57-5b0a2f3d7c11}");
 const PREF_HIDE = "rigel.notifications.hideContent";
 const PREF_TAB = "rigel.notifications.onlyWithTab";
 const PREF_SITES = "rigel.notifications.sites";
+const PREF_QUIET = "rigel.notifications.quiet";
 
 const log = msg => dump(`[rigel-notif] ${msg}\n`);
 
@@ -113,6 +115,11 @@ class AlertsProxy {
     let next = alert;
     try {
       const origin = webOrigin(alert.principal);
+      if (origin && Services.prefs.getBoolPref(PREF_QUIET, false)) {
+        log("sessiz: bildirim gösterilmedi");
+        try { listener?.observe(null, "alertfinished", alert.cookie); } catch {}
+        return null;
+      }
       // Gizli pencere bildirimleri ve uzantı/sistem bildirimleri olduğu gibi geçer.
       if (origin && !alert.inPrivateBrowsing) {
         const cfg = effective(origin);

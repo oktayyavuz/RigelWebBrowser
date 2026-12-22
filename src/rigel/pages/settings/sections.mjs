@@ -8,6 +8,7 @@ import { BUILTIN_BANGS, normalizeTrigger, normalizeCustomBangs } from "chrome://
 import { modlar } from "./mods.mjs";
 import { studio } from "./studio.mjs";
 import { yeniSekme } from "./newtab.mjs";
+import { kipler } from "./modes.mjs";
 import { ACTIONS } from "chrome://userscripts/content/search/keymap.mjs";
 import { isWin, isDefaultBrowser, makeDefaultBrowser } from "./defaultbrowser.mjs";
 import { passwordImportBlock } from "./passwords.mjs";
@@ -197,8 +198,10 @@ function sekmeler() {
         control: toggle("browser.tabs.closeWindowWithLastTab") }),
       row({ id: "warnClose", label: "Birden çok sekmeyi kapatırken sor", keywords: "uyarı onay kapat sekme warn",
         control: toggle("browser.tabs.warnOnClose") }),
-      row({ id: "mru", label: "Ctrl+Tab en son kullanılan sekmeye geçsin", desc: "Kapalıysa sekmeler sırayla gezilir.", keywords: "ctrl tab son kullanılan sıra recently used",
-        control: toggle("browser.ctrlTab.sortByRecentlyUsed") })),
+      row({ id: "mru", label: "Ctrl+Tab", desc: "Basılı tutunca sekmelerin küçük resimleri çıkar. Son kullanılan: en son baktığın sekme önde.", keywords: "ctrl tab son kullanılan sıra küçük resim geçiş recently used switcher",
+        control: seg([["recent", "Son kullanılan"], ["order", "Şerit sırası"], ["off", "Küçük resimsiz"]], {
+          get: () => getPref("rigel.switcher", "recent"), set: v => setPref("rigel.switcher", v), names: ["rigel.switcher"],
+        }) })),
     card("Gruplar",
       row({ id: "groupLabels", label: "Grup adlarını göster", desc: "Ada, Dock ve Komuta'da grupların yanında adları görünür; kapalıysa yalnız renk.", keywords: "grup klasör etiket ad renk group label",
         control: toggle("rigel.groups.showLabels", { get: () => getPref("rigel.groups.showLabels", true) }) }),
@@ -528,7 +531,7 @@ function kisayollar() {
 function iceAktar() {
   const open = () => {
     try {
-      const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+      const { MigrationUtils } = ChromeUtils.importESModule("moz-src:///browser/components/migration/MigrationUtils.sys.mjs");
       MigrationUtils.showMigrationWizard(chromeWin(), { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.PREFERENCES });
     } catch (e) {
       notify("İçe aktarma sihirbazı açılamadı: " + e.message, false);
@@ -579,6 +582,7 @@ export const GROUPS = {
 export const SECTIONS = [
   { id: "gorunum", group: "kisisel", title: "Görünüm", icon: "layout", description: "Düzen, tema ve vurgu rengiyle Rigel'i kendine göre ayarla.", build: gorunum },
   { id: "studyo", group: "kisisel", title: "Görünüm stüdyosu", icon: "edit", description: "Köşeler, yoğunluk, yazı, sekme biçimi, arka plan ve hazır tema paketleri. Her değişiklik anında uygulanır.", build: studio },
+  { id: "kipler", group: "kisisel", title: "Çalışma kipleri", icon: "layout", description: "Düzeni, panelleri ve bildirimleri yaptığın işe göre birlikte değiştir. Ctrl Alt M ile seç.", build: kipler },
   { id: "yenisekme", group: "kisisel", title: "Yeni sekme", icon: "home", description: "Yeni sekme sayfasının düzeni, parçaları, kısayolları ve arka planı. Sayfadaki Düzenle düğmesiyle de değişir.", build: yeniSekme },
   { id: "modlar", group: "kisisel", title: "Modlar", icon: "brush", description: "CSS modlarıyla arayüzü ve web sayfalarını kendine göre biçimlendir.", build: modlar },
   { id: "kisayollar", group: "kisisel", title: "Kısayollar", icon: "keyboard", description: "Klavye kısayollarını değiştir, kapat ya da sıfırla.", build: kisayollar },

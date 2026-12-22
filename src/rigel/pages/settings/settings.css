@@ -350,3 +350,34 @@ main input.time { width: 96px; }
 .row.flash, .card.flash { animation: rflash 1.5s ease-out 1; }
 @keyframes rflash { 0%, 35% { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 8px; } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 @media (prefers-reduced-motion: reduce) { .row.flash, .card.flash { animation: none; } }
+
+/* ---- Çalışma kipleri (modes.mjs) ---- */
+.mdcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; margin-bottom: 14px; }
+.mdcard { min-width: 0; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.mdcard.on { border-color: var(--accent); }
+.mdcard.open { grid-column: 1 / -1; }
+.mdtop { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
+.mdtop .rgl-mini .p i { height: 3px; }
+.mdtop .rgl-mini .page i:nth-child(1) { height: 5px; }
+.mdtop .rgl-mini[data-panel="web"] .panel i { height: 6px; }
+.mdtxt h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.mdtxt p { margin: 3px 0 0; color: var(--text-dim); font-size: 13px; line-height: 1.45; }
+.mdtxt small { display: block; margin-top: 5px; color: var(--text-faint); font-size: 12px; line-height: 1.5; }
+.mdact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; }
+.mdact .btn { height: 30px; padding: 0 12px; }
+.mdon { display: inline-flex; align-items: center; height: 30px; padding: 0 12px 0 0; color: var(--accent-fg); font-weight: 600; }
+.mded { margin-top: 14px; border-top: 1px solid var(--border); }
+.mded .row { padding: 10px 0; }
+.mdin { width: min(100%, 320px); height: 34px; padding: 0 11px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border-2); color: var(--text); font: inherit; }
+.mdin:focus-visible, .mdtime:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mdrules { display: flex; flex-direction: column; }
+.mdrules .row { padding: 8px 0; }
+.mdrule { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; }
+.mdrule + .mdrule { border-top: 1px solid var(--border); }
+.mddays { display: flex; flex-wrap: wrap; gap: 4px; }
+.mddays button { height: 32px; min-width: 40px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-2); color: var(--text-faint); font-size: 12.5px; }
+.mddays button.on { background: var(--active); border-color: var(--accent-line); color: var(--text); }
+.mdspan { display: inline-flex; align-items: center; gap: 6px; color: var(--text-faint); margin-inline-start: auto; }
+.mdtime { height: 32px; padding: 0 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border-2); color: var(--text); font: inherit; }
+.mdadd { padding: 0 0 14px; }
+@media (max-width: 560px) { .mdtop { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } }

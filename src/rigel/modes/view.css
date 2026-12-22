@@ -1,0 +1,62 @@
+/* Pencere minyatürü (modes/view.mjs). Seçicide büyük, göstergede ve ayar kartlarında küçük. */
+.rgl-mini {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+
+  & .p {
+    position: absolute;
+    box-sizing: border-box;
+    transition: left 320ms var(--rigel-ease-out, ease-out), top 320ms var(--rigel-ease-out, ease-out),
+      width 320ms var(--rigel-ease-out, ease-out), height 320ms var(--rigel-ease-out, ease-out), opacity 160ms ease;
+    &.off { opacity: 0; }
+  }
+  & .page { background: var(--bg); padding: 7% 8%; display: flex; flex-direction: column; gap: 6%; }
+  & .page i { display: block; height: 5px; border-radius: 3px; background: var(--surface-2); flex: none; }
+  & .page i:nth-child(1) { width: 46%; height: 10px; margin-bottom: 3%; background: color-mix(in srgb, var(--text) 26%, var(--bg)); }
+  & .page i:nth-child(2) { width: 88%; }
+  & .page i:nth-child(3) { width: 80%; }
+  & .page i:nth-child(4) { width: 58%; }
+  & .bar, & .side { background: color-mix(in srgb, var(--text) 9%, var(--bar)); }
+  & .tabs { display: flex; gap: 4px; }
+  & .tabs i { flex: 1; min-width: 0; border-radius: 3px; background: color-mix(in srgb, var(--text) 17%, var(--bar)); }
+  & .tabs i:nth-child(2) { background: color-mix(in srgb, var(--accent) 70%, var(--bar)); }
+  &[data-layout="yanpanel"] .tabs { flex-direction: column; gap: 9%; }
+  & .address { border-radius: 5px; background: color-mix(in srgb, var(--text) 24%, var(--bar)); }
+  & .marks { border-radius: 2px; background: color-mix(in srgb, var(--accent) 34%, var(--bg)); }
+  & .rail { background: color-mix(in srgb, var(--text) 13%, var(--bar)); border-left: 1px solid var(--border); }
+  & .panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border-2);
+    padding: 7% 3%;
+    display: flex;
+    flex-direction: column;
+    gap: 5%;
+  }
+  & .panel i { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 45%, var(--surface)); flex: none; }
+  & .panel i:nth-child(2) { width: 70%; }
+  & .panel i:nth-child(4) { width: 52%; }
+  &[data-panel="web"] .panel i { height: 12px; width: 66%; border-radius: 5px; }
+  &[data-panel="web"] .panel i:nth-child(even) { margin-inline-start: auto; background: color-mix(in srgb, var(--text) 18%, var(--surface)); }
+  & .dock { border-radius: 8px; background: color-mix(in srgb, var(--text) 14%, var(--surface)); border: 1px solid var(--border-2); }
+
+  &.small {
+    width: 27px;
+    border-radius: 4px;
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+    background: none;
+    & .page { background: none; }
+    & :is(.bar, .side, .rail) { background: color-mix(in srgb, currentColor 32%, transparent); border: 0; }
+    & .panel { background: color-mix(in srgb, var(--accent) 60%, transparent); border: 0; }
+    & :is(.tabs, .marks) { background: none; }
+    & .address { background: color-mix(in srgb, currentColor 60%, transparent); border-radius: 1px; }
+    & .dock { background: color-mix(in srgb, currentColor 60%, transparent); border: 0; border-radius: 2px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .rgl-mini .p { transition: none; } }
+:root[data-rigel-reduce-motion] .rgl-mini .p { transition: none; }
