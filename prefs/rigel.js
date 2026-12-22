@@ -185,6 +185,9 @@ pref("rigel.groups.collapseOnSwitch", false);
 // Arayüz: alan seçici (auto|icon|full|hidden) ve sade adres görünümü
 pref("rigel.spaces.switcher", "auto");
 pref("rigel.urlbar.simple", true);
+// Ctrl+Tab: recent | order | off (Firefox'un kendi geçişi). Not panelinin genişliği (280–560)
+pref("rigel.switcher", "recent");
+pref("rigel.notes.width", 340);
 // Görünüm stüdyosu: {} = varsayılan görünüm.
 pref("rigel.look", "{}");
 pref("rigel.look.packs", "[]");
