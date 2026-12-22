@@ -13,7 +13,10 @@ Everything Firefox does (codecs, extensions, Picture-in-Picture) keeps working a
 ## Features
 
 - **Five layouts:** Ada, Orbit Dock, Command, Side Panel and Classic. Switch with `Ctrl+Shift+L`, no restart needed.
-- **Palette (`Ctrl+K`):** address, search, open tabs, history and bookmarks, 65 commands and `!bang` shortcuts (`!yt`, `!w`, `!gh`…).
+- **Work modes (`Ctrl+Alt+M`):** Focus, Research, Development, Communication and Watching change the layout, panels, bookmarks bar and notifications together; Everyday brings back exactly what you had. Save your own modes, tie them to a workspace or put them on a schedule.
+- **Palette (`Ctrl+K`):** address, search, open and closed tabs, history, bookmarks, settings sections, commands and `!bang` shortcuts (`!yt`, `!w`, `!gh`…). It also does maths (`240'ın %18'i`, `50 + 20%`) and unit conversion (`5 km mil`) offline.
+- **Side by side:** two pages with an equal, wide-left or wide-right split that survives resizing, plus saved pairs.
+- **Recent tabs (`Ctrl+Tab`), shortcut guide (`Ctrl+/`) and notes (`Ctrl+Alt+N`):** thumbnails in last-used order, every shortcut on one screen, and a notes panel next to the page that keeps the source links.
 - **Zen-style features:** Glance (Alt+click), compact mode, workspaces (`Ctrl+Alt+1..9`), Essentials, tab groups, containers.
 - **Appearance studio:** corners, density, fonts, glass, shadows, borders, tab styles, toolbar buttons, background image or gradient, custom colors for every surface, and theme packs you can save and share.
 - **Customizable new tab:** edit mode with widgets, your own shortcuts, layouts and a photo background.
@@ -130,8 +133,12 @@ Requirements: `bash`, `curl`/`wget`, `tar`, `xz`, `sha256sum`, `python3`; for Wi
 ```bash
 proto/setup.sh   # once: downloads Firefox into proto/firefox and sets up a dev profile
 proto/run.sh     # starts Rigel with proto/profile (clears the startup cache)
-node --test 'src/rigel/search/tests/*.test.mjs' 'src/rigel/l10n/tests/*.test.mjs'
+node --test tests/*.test.mjs 'src/rigel/**/tests/*.test.mjs'   # unit tests
+node tests/smoke.mjs                                          # opens every layout and page headless, collects console errors
+node tests/leak.mjs windows,tabs                              # memory leak scenarios; without arguments runs all of them
 ```
+
+The browser tests use their own profiles under `proto/` and expect Firefox in `proto/firefox-161` (or `RIGEL_FIREFOX=<folder>`).
 
 The entry point is `src/rigel/rigel.uc.mjs`. Default prefs are in `prefs/rigel.js`, policies in `distribution/policies.json`. Use the Browser Toolbox (`Ctrl+Alt+Shift+I`) for debugging. The mod format is described in `src/rigel/mods/STORE.md`.
 

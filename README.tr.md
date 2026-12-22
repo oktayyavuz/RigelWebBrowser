@@ -13,7 +13,10 @@ Firefox'un yaptığı her şey (kodekler, eklentiler, resim içinde resim) oldu�
 ## Özellikler
 
 - **Beş düzen:** Ada, Yörünge Dock, Komuta, Yan Panel ve Klasik. `Ctrl+Shift+L` ile yeniden başlatmadan değişir.
-- **Palet (`Ctrl+K`):** adres, arama, açık sekmeler, geçmiş ve yer imleri, 65 komut ve `!bang` kısayolları (`!yt`, `!w`, `!gh`…).
+- **Çalışma kipleri (`Ctrl+Alt+M`):** Odak, Araştırma, Geliştirme, İletişim ve İzleme; düzeni, panelleri, yer imi çubuğunu ve bildirimleri birlikte değiştirir. Günlük, ayarlarını aynen geri getirir. Kendi kipini kaydedebilir, bir alana bağlayabilir ya da saate göre açtırabilirsin.
+- **Palet (`Ctrl+K`):** adres, arama, açık ve kapatılan sekmeler, geçmiş, yer imleri, ayar bölümleri, komutlar ve `!bang` kısayolları (`!yt`, `!w`, `!gh`…). Hesap (`240'ın %18'i`, `50 + %20`) ve birim dönüştürme (`5 km mil`) çevrimdışı çalışır.
+- **Yan yana:** iki sayfa eşit, sol geniş ya da sağ geniş; oran pencere boyutlanınca korunur, ikililer kaydedilebilir.
+- **Son sekmeler (`Ctrl+Tab`), kısayol kılavuzu (`Ctrl+/`) ve notlar (`Ctrl+Alt+N`):** son kullanılma sırasıyla küçük resimler, tüm kısayollar tek ekranda, sayfanın yanında kaynak bağlantılarını tutan not paneli.
 - **Zen özellikleri:** Glance (Alt+tık), kompakt mod, alanlar (`Ctrl+Alt+1..9`), Essentials, sekme grupları, kapsayıcılar.
 - **Görünüm stüdyosu:** köşeler, yoğunluk, yazı tipi, cam, gölge, çerçeve, sekme biçimi, araç düğmeleri, görsel ya da gradyan arka plan, her yüzey için özel renkler ve kaydedip paylaşabileceğin tema paketleri.
 - **Özelleştirilebilir yeni sekme:** düzenleme modu, parçaları açıp kapatma, kendi kısayolların, farklı düzenler ve fotoğraf arka planı.
@@ -130,8 +133,12 @@ Gereksinimler: `bash`, `curl`/`wget`, `tar`, `xz`, `sha256sum`, `python3`; Windo
 ```bash
 proto/setup.sh   # bir kez: Firefox'u proto/firefox altına indirir, geliştirme profilini kurar
 proto/run.sh     # Rigel'i proto/profile ile açar (başlangıç önbelleğini temizler)
-node --test 'src/rigel/search/tests/*.test.mjs' 'src/rigel/l10n/tests/*.test.mjs'
+node --test tests/*.test.mjs 'src/rigel/**/tests/*.test.mjs'   # birim testleri
+node tests/smoke.mjs                                          # her düzeni ve sayfayı görünmeden açar, konsol hatalarını toplar
+node tests/leak.mjs windows,tabs                              # bellek sızıntısı senaryoları; argümansız hepsi
 ```
+
+Tarayıcı testleri `proto/` altında kendi profillerini kullanır; Firefox'u `proto/firefox-161` içinde arar (ya da `RIGEL_FIREFOX=<klasör>`).
 
 Giriş noktası `src/rigel/rigel.uc.mjs`. Varsayılan tercihler `prefs/rigel.js`, ilkeler `distribution/policies.json` içinde. Hata ayıklamak için Browser Toolbox (`Ctrl+Alt+Shift+I`). Mod biçimi `src/rigel/mods/STORE.md` dosyasında.
 
