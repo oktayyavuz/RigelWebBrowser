@@ -48,7 +48,7 @@ Rigel.webapps = {
   install,
   candidates,
   notice: text => toast(text, { error: false }),
-  eject: async () => (await import("resource:///modules/taskbartabs/TaskbarTabs.sys.mjs")).TaskbarTabs.ejectWindow(window),
+  eject: async () => (await import("moz-src:///browser/components/taskbartabs/TaskbarTabs.sys.mjs")).TaskbarTabs.ejectWindow(window),
 };
 
 if (root.hasAttribute("taskbartab")) {

@@ -2,11 +2,12 @@
 // sekme sayacı (sağ sekme paneli), araçlar ve pencere düğmeleri. Her şey Ctrl+K ve Ctrl+Shift+A ile.
 
 import {
-  Disposer, adoptNavBarTools, clusterTabs, containerOf, el, favicon, groupChip, icon, liveTabs, logo, navButtons, openAddress,
+  Disposer, adoptNavBarTools, clusterTabs, containerOf, dropNodes, el, favicon, groupChip, icon, liveTabs, logo, navButtons, openAddress, syncChildren,
   tabLabel, tabUri, toggleTabsDrawer, uriParts, watchTabs, windowButtons,
 } from "./common.mjs";
 import { shownHost } from "./urlsimple.mjs";
 import { enableLinkDrop } from "./tabdnd.mjs";
+import { createProgress } from "../island/progress.mjs";
 
 export function init(win) {
   const doc = win.document;
@@ -32,11 +33,13 @@ export function init(win) {
     windowButtons(win, d));
   const toolbox = doc.getElementById("navigator-toolbox");
   toolbox.insertBefore(bar, doc.getElementById("TabsToolbar"));
-  d.add(() => bar.remove());
+  d.add(() => dropNodes([bar]));
   adoptNavBarTools(win, d, tools);
   // Kalıcı sekme şeridi yok: bağlantı sürükleyip adres ya da sayaç üstüne bırakınca yeni sekmede açılır.
   d.add(enableLinkDrop(win, crumb));
   d.add(enableLinkDrop(win, counter));
+
+  const progress = createProgress(win, d, { island: bar });
 
   const render = () => {
     const sel = gBrowser.selectedTab;
@@ -60,7 +63,7 @@ export function init(win) {
     const tabs = liveTabs(gBrowser);
     const chips = clusterTabs(tabs).filter(c => c.group).map(c =>
       groupChip(win, c.group, c.tabs.length, { menuOnClick: true, hasSelected: c.tabs.some(t => t.selected) }));
-    gstrip.replaceChildren(...chips);
+    syncChildren(gstrip, chips);
     gstrip.hidden = !chips.length;
     const stack = el(doc, "span", { class: "stack" },
       ...tabs.slice(0, 3).map(t => el(doc, "span", { class: "s" }, favicon(doc, t, 16, true))));
@@ -69,11 +72,7 @@ export function init(win) {
       kids.push(el(doc, "span", { class: "snd", title: "Arka planda ses çalan sekme var" }, icon(doc, "volume", 13)));
     }
     counter.replaceChildren(...kids);
-
-    const busy = sel.hasAttribute("busy");
-    const prog = bar.querySelector(".rigel-progress");
-    if (busy && !prog) bar.append(el(doc, "span", { class: "rigel-progress" }));
-    else if (!busy && prog) prog.remove();
+    progress.sync(sel);
   };
 
   watchTabs(win, d, render);

@@ -85,6 +85,7 @@ async function waitFor(cond, ms = 2000) {
 }
 
 let current = null; // { name, sheet, teardown }
+let closed = false; // pencere kapandı: yarım kalan düzen kurulumu sürmesin
 let queue = Promise.resolve();
 
 function setRootAttrs(name) {
@@ -114,7 +115,7 @@ function teardownCurrent() {
 
 async function applyLayout(name, { early = false } = {}) {
   name = validName(name);
-  if (current?.name === name) return;
+  if (closed || current?.name === name) return;
   const def = LAYOUTS[name];
   teardownCurrent();
   // İlk açılışta tercihler SidebarController hazır olunca değişir (gözlemcileri erken çalışmasın).
@@ -134,7 +135,7 @@ async function applyLayout(name, { early = false } = {}) {
   if (current?.name !== name) return;
   try {
     const mod = await import(moduleOf(name));
-    if (current?.name !== name) return;
+    if (closed || current?.name !== name) return;
     const teardown = mod.init(window);
     current.teardown = typeof teardown === "function" ? teardown : null;
     root.setAttribute("data-rigel-ready", "true");
@@ -211,6 +212,9 @@ whenStartedUp().then(registerCommands);
 window.addEventListener("unload", () => {
   Services.prefs.removeObserver(PREF, prefObserver);
   window.removeEventListener("keydown", onKey, true);
+  // Düzenin tercih gözlemcileri uygulama genelinde yaşar; sökülmezse kapanan pencere bellekte kalır.
+  closed = true;
+  teardownCurrent();
 }, { once: true });
 
 enqueue(Rigel.layout.current(), { early: true });

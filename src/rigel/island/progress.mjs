@@ -1,8 +1,9 @@
-// Seçili sekmenin yüklenme ilerlemesi adanın alt kenarında ince çizgi olarak görünür.
+// Seçili sekmenin yüklenme ilerlemesi adanın (Dock ve Komuta'da şeridin) alt kenarında ince çizgi olarak görünür.
 // Firefox'un WebProgress sayıları sayfa akarken anlamlı olmadığı için (ilk anda neredeyse tam gelir) çizgi
 // aşamalı ilerler: bağlanma, ilk yanıt, ardından yavaşlayan doluş; bitince doluyor ve siliniyor.
 
 import { el } from "./util.mjs";
+import { dropNodes } from "../shell/common.mjs";
 
 const TICK = 180;
 
@@ -22,7 +23,7 @@ export function createProgress(win, d, { island }) {
     stopTicker();
     win.clearTimeout(fadeTimer);
     fadeTimer = 0;
-    bar?.remove();
+    if (bar) dropNodes([bar]);
     bar = null;
     frac = 0;
   };
@@ -30,7 +31,7 @@ export function createProgress(win, d, { island }) {
     win.clearTimeout(fadeTimer);
     if (bar?.isConnected && !bar.classList.contains("end")) return;
     clear();
-    bar = el(win.document, "span", { class: "rigel-progress det" });
+    bar = el(win.document, "span", { class: "rigel-progress" });
     island.append(bar);
     frac = 0.08;
     paint();

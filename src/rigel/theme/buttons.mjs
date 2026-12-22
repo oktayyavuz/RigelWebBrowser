@@ -6,14 +6,7 @@
 // sırası], hidden?: [CSS ile gizlenen kimlikler], hideMenu?: bool }.
 import { BUTTONS_PREF } from "chrome://userscripts/content/theme/look.mjs";
 
-// Firefox 158'de modül moz-src altında; eski yol ve pencere nesnesi yedek.
-function loadCUI() {
-  for (const url of ["moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs", "resource:///modules/CustomizableUI.sys.mjs"]) {
-    try { return ChromeUtils.importESModule(url).CustomizableUI; } catch {}
-  }
-  return Services.wm.getMostRecentWindow("navigator:browser")?.CustomizableUI;
-}
-const CUI = loadCUI();
+const { CustomizableUI: CUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
 const P = Services.prefs;
 export const AREA = CUI.AREA_NAVBAR;
 const ADDONS = CUI.AREA_ADDONS;

@@ -2,11 +2,12 @@
 // Dock'ta sekmeler, adres düğmesi (palet) ve araçlar var. Firefox'un sekme şeridi gizli.
 
 import {
-  Disposer, adoptNavBarTools, bindTab, clusterTabs, doCmd, el, favicon, groupChip, icon, isPrivate, liveTabs, navButtons,
-  openAddress, tabLabel, tabUri, toggleTabsDrawer, uriParts, watchTabs, windowButtons,
+  Disposer, adoptNavBarTools, bindTab, clusterTabs, doCmd, dropNodes, el, favicon, groupChip, icon, isPrivate, liveTabs, navButtons,
+  openAddress, tabLabel, tabUri, toggleTabsDrawer, uriParts, syncChildren, watchTabs, windowButtons,
 } from "./common.mjs";
 import { shownHost } from "./urlsimple.mjs";
 import { enableTabDnD } from "./tabdnd.mjs";
+import { createProgress } from "../island/progress.mjs";
 
 const MAX = 16;
 
@@ -22,7 +23,7 @@ export function init(win) {
     navButtons(win, d), title, windowButtons(win, d));
   const toolbox = doc.getElementById("navigator-toolbox");
   toolbox.insertBefore(top, doc.getElementById("TabsToolbar"));
-  d.add(() => top.remove());
+  d.add(() => dropNodes([top]));
 
   // Alt dock
   const seg = el(doc, "div", { class: "rigel-seg", role: "tablist" });
@@ -39,9 +40,12 @@ export function init(win) {
       el(doc, "button", { class: "rigel-tool", title: "Sekme paneli (Ctrl+Shift+A)", onclick: e => toggleTabsDrawer(win, e) }, icon(doc, "tab"))));
   const browser = doc.getElementById("browser");
   browser.after(dock);
-  d.add(() => dock.remove());
+  d.add(() => dropNodes([dock]));
   adoptNavBarTools(win, d, tools);
   d.add(enableTabDnD(win, seg, { axis: "x" }));
+
+  const progress = createProgress(win, d, { island: top });
+  const cache = new WeakMap(); // sekme → { node, sig }
 
   const render = () => {
     const sel = gBrowser.selectedTab;
@@ -53,17 +57,22 @@ export function init(win) {
     t.push(el(doc, "b", { text: tabLabel(sel) }));
     if (parts.host) t.push(el(doc, "span", { text: `· ${parts.host}` }));
     title.replaceChildren(...t);
-    const busy = sel.hasAttribute("busy");
-    const prog = top.querySelector(".rigel-progress");
-    if (busy && !prog) top.append(el(doc, "span", { class: "rigel-progress" }));
-    else if (!busy && prog) prog.remove();
+    progress.sync(sel);
 
     // Sekmeler (gruplar: renkli bölüm = çip + üyeler; düz çocuklar, sürükle-bırak için)
     const tabs = liveTabs(gBrowser);
     const nodes = [];
     let shown = 0;
     let hiddenTabs = 0;
+    // Görünen hiçbir şeyi değişmeyen sekmenin düğümü yeniden kurulmaz (simge titremez, animasyon baştan başlamaz).
     const makeTab = tab => {
+      const sig = [tabLabel(tab), tab.selected, tab.pinned, tab.getAttribute("image"), uriParts(tabUri(tab)).host, tab.group?.color, tab.userContextId,
+        ...["pending", "discarded", "busy", "soundplaying", "muted"].map(a => tab.hasAttribute(a))].join("|");
+      const hit = cache.get(tab);
+      if (hit?.sig === sig) {
+        hit.node.classList.remove("gm", "ge");
+        return hit.node;
+      }
       const node = el(doc, "div", {
         class: "rigel-dtab", role: "tab", title: tabLabel(tab) + (tab.hasAttribute("pending") ? " · uyuyor" : ""),
         "aria-selected": String(tab.selected),
@@ -80,6 +89,7 @@ export function init(win) {
       node.append(fav);
       if (tab.selected && !tab.pinned) node.append(el(doc, "span", { class: "lbl", text: tabLabel(tab) }));
       bindTab(win, node, tab);
+      cache.set(tab, { node, sig });
       return node;
     };
     for (const c of clusterTabs(tabs)) {
@@ -118,7 +128,7 @@ export function init(win) {
     nodes.push(el(doc, "button", {
       class: "rigel-dtab", title: "Yeni sekme (Ctrl+T)", onclick: () => doCmd(doc, "cmd_newNavigatorTab"),
     }, icon(doc, "plus")));
-    seg.replaceChildren(...nodes);
+    syncChildren(seg, nodes);
 
     // Adres düğmesi
     omni.replaceChildren(icon(doc, "search", 15),

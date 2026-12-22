@@ -149,17 +149,6 @@
   .rigel-dl.finished .done { display: block; }
   .rigel-dl.finished .arc { stroke: var(--accent-2, var(--accent)); }
 
-  /* Yükleme çizgisi: ilerleme bilindiğinde dolar; bilinmiyorsa kayan ışık (base.css) çalışır */
-  .rigel-progress { height: 2px; }
-  .rigel-progress.det {
-    width: 100%;
-    animation: none;
-    transform: scaleX(var(--p, 0.05));
-    transform-origin: left;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent)));
-    transition: transform var(--rigel-dur-3, 240ms) var(--rigel-ease-out, ease-out), opacity var(--rigel-dur-3, 240ms) ease-out;
-  }
-  .rigel-progress.det.end { opacity: 0; }
 }
 
 @keyframes rigel-eq { to { transform: scaleY(1); } }

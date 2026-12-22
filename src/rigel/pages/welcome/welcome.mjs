@@ -140,7 +140,7 @@ async function browserIcon(id) {
   const key = MIGRATOR_KEYS[id];
   if (!key) return null;
   try {
-    const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+    const { MigrationUtils } = ChromeUtils.importESModule("moz-src:///browser/components/migration/MigrationUtils.sys.mjs");
     return (await MigrationUtils.getMigrator(key))?.constructor.brandImage ?? null;
   } catch { return null; }
 }
@@ -156,13 +156,13 @@ async function detectBrowsers() {
 }
 function openMigration() {
   try {
-    const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+    const { MigrationUtils } = ChromeUtils.importESModule("moz-src:///browser/components/migration/MigrationUtils.sys.mjs");
     // Açan pencere verilmezse aktarma ayrı, küçük bir pencerede açılır; sihirbaz yerinde kalır.
     MigrationUtils.showMigrationWizard(null, { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.PREFERENCES });
   } catch (e) {
     console.error(e);
     try {
-      const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+      const { MigrationUtils } = ChromeUtils.importESModule("moz-src:///browser/components/migration/MigrationUtils.sys.mjs");
       MigrationUtils.showMigrationWizard(chromeWin(), { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.PREFERENCES });
     } catch {}
   }
@@ -269,7 +269,7 @@ function layoutScene() {
   refresh();
   watch("rigel.layout", refresh);
   return h("div", { class: "wrap w-wide" },
-    head("Rigel nasıl görünsün?", "Seçtiğin düzen pencereye hemen uygulanır. İstediğin an <span class="nb"><kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>L</kbd></span> ile değiştir."),
+    head("Rigel nasıl görünsün?", 'Seçtiğin düzen pencereye hemen uygulanır. İstediğin an <span class="nb"><kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>L</kbd></span> ile değiştir.'),
     h("div", { class: "content layoutgrid" }, list, h("div", { class: "pvcol" }, big, caption)),
     actions());
 }

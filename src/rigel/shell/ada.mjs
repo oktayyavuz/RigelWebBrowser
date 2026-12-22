@@ -3,7 +3,7 @@
 // Firefox'un yatay sekme şeridi gizli kalır; sekme durumu gBrowser'dan okunur.
 
 import {
-  Disposer, adoptNavBarTools, bindTab, clusterTabs, containerOf, el, favicon, groupChip, groupLabelsOn, icon, isNewTabSpec, isPrivate,
+  Disposer, adoptNavBarTools, bindTab, clusterTabs, containerOf, dropNodes, el, favicon, groupChip, groupLabelsOn, icon, isNewTabSpec, isPrivate,
   liveTabs, logo, navButtons, openAddress, reducedMotion, tabLabel, tabUri, toggleTabsDrawer, uriParts, watchTabs, windowButtons, doCmd,
 } from "./common.mjs";
 import { shownHost } from "./urlsimple.mjs";
@@ -41,7 +41,7 @@ export function init(win) {
 
   const toolbox = doc.getElementById("navigator-toolbox");
   toolbox.insertBefore(bar, doc.getElementById("TabsToolbar"));
-  d.add(() => bar.remove());
+  d.add(() => dropNodes([bar]));
   adoptNavBarTools(win, d, tools);
   // Akıllı ada: site paneli, şimdi çalıyor, yükleme çizgisi, indirme halkası, hızlı eylemler.
   const smart = initIsland(win, d, { island, identity });
@@ -288,7 +288,7 @@ export function init(win) {
 
   const leave = node => {
     if (reducedMotion(win)) {
-      node.remove();
+      dropNodes([node]);
       return;
     }
     node.tab = null;
@@ -299,7 +299,7 @@ export function init(win) {
     const end = () => {
       if (done) return;
       done = true;
-      node.remove();
+      dropNodes([node]);
       schedule();
     };
     node.addEventListener("transitionend", e => e.propertyName === "width" && end());
@@ -308,12 +308,14 @@ export function init(win) {
 
   const reconcile = desired => {
     const want = new Set(desired);
+    const gone = [];
     for (const n of [...stars.children]) {
       if (want.has(n) || n.classList.contains("leaving")) continue;
       const closing = n.classList.contains("rigel-star") && n.tab && (n.tab.closing || !n.tab.isConnected);
       if (closing && !firstRender) leave(n);
-      else n.remove();
+      else gone.push(n);
     }
+    dropNodes(gone);
     let cur = stars.firstElementChild;
     for (const n of desired) {
       while (cur && cur.classList.contains("leaving") && cur !== n) cur = cur.nextElementSibling;

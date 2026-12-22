@@ -100,6 +100,39 @@ export class Disposer {
   }
 }
 
+/**
+ * Düğümleri DOM'dan söker. Üzerinde CSS animasyonu ya da geçişi süren bir öğe sökülünce Firefox onu pencere
+ * kapanana kadar bellekte tutuyor (sekme başına ~40 KB). Bu yüzden önce hareket kesilir, sonra düğüm kaldırılır.
+ */
+export function dropNodes(nodes) {
+  const live = [...nodes].filter(n => n?.isConnected);
+  if (!live.length) return;
+  const win = live[0].ownerDocument.defaultView;
+  for (const n of live) n.setAttribute("data-rigel-gone", "");
+  win.getComputedStyle(live[0]).opacity; // biçim hesabını zorla: animasyonlar burada iptal olur
+  for (const n of live) n.remove();
+}
+
+/** Bildirim hapının yerini sayfa alanına göre ayarlar; hap eklenmeden önce çağrılır. */
+export function placeToast(win) {
+  const r = win.document.getElementById("tabbrowser-tabbox")?.getBoundingClientRect();
+  if (!r?.width) return;
+  const { style } = win.document.documentElement;
+  style.setProperty("--rigel-toast-x", `${Math.round(r.left + r.width / 2)}px`);
+  style.setProperty("--rigel-toast-y", `${Math.round(Math.max(0, r.top)) + 12}px`);
+}
+
+/** Çocukları yenisiyle değiştirir; aynı kalan düğümler yerinde durur, çıkanlar dropNodes ile sökülür. */
+export function syncChildren(parent, nodes) {
+  const keep = new Set(nodes);
+  dropNodes([...parent.children].filter(n => !keep.has(n)));
+  let cur = parent.firstChild;
+  for (const n of nodes) {
+    if (n === cur) cur = cur.nextSibling;
+    else parent.insertBefore(n, cur);
+  }
+}
+
 /** Düğümü başka yere taşır; geri alma işlevi onu eski yerine koyar. */
 export function moveNode(node, parent, before = null) {
   const oldParent = node.parentNode;
