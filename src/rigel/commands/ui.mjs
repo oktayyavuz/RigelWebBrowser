@@ -1,6 +1,8 @@
 // Bileşenlerin ortak küçük yardımcıları: öğe kurma, çizgi ikonlar (Icon.svelte ile aynı yollar),
 // site simgesi ve kısa bildirim (toast). Çerçevesiz, yalın DOM.
 
+import { dropNodes, placeToast } from "../shell/common.mjs";
+
 const HTML = "http://www.w3.org/1999/xhtml";
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -105,10 +107,11 @@ export const kbdText = (combo) => String(combo).replace(/\+(?=.)/g, "+");
 /** Küçük hap bildirim; tıklamaları engellemez, 2.5 sn sonra kaybolur. */
 export function toast(win, text, { error } = {}) {
   const doc = win.document;
-  doc.getElementById("rigel-toast")?.remove();
+  dropNodes([doc.getElementById("rigel-toast")]);
   const failed = error ?? /alınamadı|kaydedilemedi|başarısız|hata|yok|bulunamadı/i.test(text);
   const t = el(doc, "div", { id: "rigel-toast", class: failed ? "failed" : "", role: "status" },
     icon(doc, failed ? "close" : "check", 14), el(doc, "span", { text }));
+  placeToast(win);
   doc.documentElement.append(t);
   win.setTimeout(() => t.remove(), 2600);
 }

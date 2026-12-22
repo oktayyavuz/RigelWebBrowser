@@ -4,7 +4,7 @@ export class RigelCinemaParent extends JSWindowActorParent {
   receiveMessage(message) {
     if (message.name !== "RigelCinema:RateChanged") return;
     const browser = this.browsingContext.top.embedderElement;
-    const win = browser?.ownerGlobal;
+    const win = browser?.documentGlobal ?? browser?.ownerGlobal;
     win?.Rigel?.cinema?._onRate?.(message.data?.rate);
   }
 }

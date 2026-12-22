@@ -26,7 +26,7 @@
    rigel.look.border (1–3 px) → [rigel-look-border], --rigel-bw, --rigel-ink (= yazı rengi); shadowStyle "hard" →
    [rigel-look-hard] ve --shadow/--shadow-sm bulanıksız ofset. Köşeler zaten --rigel-radius (0 = köşeli). Her düzende çalışır. */
 /* Yüzen/kart öğeleri: çerçeve + sert gölge */
-:root:root[rigel-look-border] :is(.urlbar-background, #rigel-urlbar-simple, .rigel-omni, .rigel-crumb, .rigel-counter, .rigel-island, .rigel-nav,
+:root:root[rigel-look-border] :is(.urlbar-background, .rigel-omni, .rigel-crumb, .rigel-counter, .rigel-island, .rigel-nav,
   .rgl-pal-card, .rgl-drawer, #rigel-toast, #rigel-dock, #rigel-dialog, .rgl-menu) {
   border: var(--rigel-bw) solid var(--rigel-ink) !important;
   outline: none !important;
@@ -39,10 +39,11 @@
   box-shadow: inset 0 0 0 var(--rigel-bw) var(--rigel-ink) !important;
   background-image: none !important;
 }
-:root:root[rigel-look-border] .tabbrowser-tab .tab-background:is([selected], [multiselected]) {
+/* Zemin ve yazı aynı özgüllükte: düzenin kendi seçili sekme zemini üstün gelirse yazı okunmaz olur. */
+:root:root:root[rigel-look-border]:not([rigel-tabstyle="cizgi"]) #tabbrowser-tabs[orient] .tabbrowser-tab .tab-background:is([selected], [multiselected]) {
   background: var(--accent) !important;
 }
-:root:root[rigel-look-border] .tabbrowser-tab[selected] .tab-label, :root:root[rigel-look-border] .tabbrowser-tab[selected] .tab-close-button {
+:root:root:root[rigel-look-border]:not([rigel-tabstyle="cizgi"]) #tabbrowser-tabs[orient] .tabbrowser-tab[selected] :is(.tab-label, .tab-close-button) {
   color: var(--accent-ink) !important;
 }
 :root:root[rigel-look-border] :is(.rigel-star, .rigel-dtab, .rigel-gchip) {

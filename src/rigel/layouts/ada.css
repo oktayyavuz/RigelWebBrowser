@@ -91,7 +91,7 @@
     inset: 0;
     border-radius: 50%;
     pointer-events: none;
-    box-shadow: 0 0 0 1.5px var(--accent) inset, 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: 0 0 0 1.5px var(--accent) inset;
   }
   .rigel-star.private::after {
     content: "";
@@ -102,7 +102,7 @@
     box-shadow: 0 0 0 1.5px var(--private) inset;
   }
   .rigel-star.on.private::after {
-    box-shadow: 0 0 0 1.5px var(--private) inset, 0 0 14px color-mix(in srgb, var(--private) 50%, transparent);
+    box-shadow: 0 0 0 1.5px var(--private) inset;
   }
   /* Yükleniyor: yuvarlak simgeyi saran ince, dönen halka (kuyruklu) */
   .rigel-star.loading::before {
@@ -150,7 +150,7 @@
     color: var(--text-faint);
   }
   .rigel-star.playing .rigel-badge {
-    box-shadow: 0 0 0 2px var(--bar), 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 2px var(--bar);
   }
   /* Giriş ve çıkış: yeni sekme büyüyerek gelir, kapanan küçülüp çıkar */
   .rigel-star.entering {
@@ -242,7 +242,7 @@
   .rigel-gchip .gdot {
     width: 8px;
     height: 8px;
-    box-shadow: 0 0 6px color-mix(in srgb, var(--rigel-grp) 60%, transparent);
+    
   }
   .rigel-gchip .gname {
     font-weight: 600;
@@ -382,9 +382,6 @@
     color: var(--text-faint);
     margin-inline-end: auto;
   }
-  .rigel-progress {
-    width: 35%;
-  }
 }
 
 /* --- Görünüm stüdyosu (rigel.look): arka plan araç kutusuna boyanır (Klasik gibi); şerit
@@ -414,11 +411,6 @@
   .placeholder {
     margin-inline-end: 0;
   }
-}
-
-/* Bildirim (toast) şeridin altında çıkar: adanın ve adres alanının üstünü kapatmasın. */
-:root[data-rigel-layout="ada"] #rigel-toast {
-  top: calc(var(--rigel-navbar-h, 44px) + 4px + 12px);
 }
 
 @container (max-width: 330px) {

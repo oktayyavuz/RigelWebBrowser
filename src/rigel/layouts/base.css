@@ -234,21 +234,34 @@
   flex: none;
 }
 
-/* Yükleniyor çubuğu (şeridin altında kayan ışık) */
+/* Yükleme çizgisi (island/progress.mjs): aşamalı dolar, bitince söner. */
 .rigel-progress {
   position: absolute;
   left: 0;
   bottom: 0;
   height: 2px;
-  width: 30%;
+  width: 100%;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2));
-  animation: rigel-slide 1.1s ease-in-out infinite;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0.05));
+  transform-origin: left;
+  transition: transform var(--rigel-dur-3, 240ms) var(--rigel-ease-out, ease-out), opacity var(--rigel-dur-3, 240ms) ease-out;
 }
-@keyframes rigel-slide {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(340%); }
+.rigel-progress.end {
+  opacity: 0;
 }
+
+/* Sökülmek üzere olan düğümler: süren hareket kesilir (shell/common.mjs dropNodes). */
+[data-rigel-gone],
+[data-rigel-gone]::before,
+[data-rigel-gone]::after,
+[data-rigel-gone] *,
+[data-rigel-gone] *::before,
+[data-rigel-gone] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @keyframes rigel-spin {
   to { transform: rotate(360deg); }
 }
@@ -346,7 +359,7 @@
   width: 3px;
   border-radius: 2px;
   background: var(--accent);
-  box-shadow: 0 0 10px var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
   pointer-events: none;
   transition: left 0.07s ease-out, top 0.07s ease-out;
   &[hidden] { display: none; }
@@ -494,7 +507,7 @@
     display: block;
     position: absolute;
     inset-block: 0;
-    inset-inline: var(--rigel-urlbar-simple-inset, 44px);
+    inset-inline: var(--rigel-urlbar-simple-start, 44px) var(--rigel-urlbar-simple-end, var(--rigel-urlbar-simple-start, 44px));
     align-content: center;
     text-align: center;
     z-index: 1;
@@ -508,18 +521,23 @@
   }
 }
 
+/* Dar adres kutusunda ortalamaya yer yok: ad etiketin sağından başlar. */
+:root[data-rigel-layout="yanpanel"] #urlbar {
+  --rigel-urlbar-simple-end: 36px;
+}
+
 /* Tam ekran video: Rigel şeritleri gizlenir */
 :root[data-rigel-layout][inDOMFullscreen] .rigel-bar {
   display: none !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rigel-progress {
-    animation: none;
-  }
-}
-
 /* Görünüm stüdyosu cam etkisi: Rigel şeritlerinin arkası bulanıklaşır. */
 :root[data-rigel-layout][rigel-look-glass] .rigel-bar {
   backdrop-filter: var(--rigel-glass-filter, none);
+}
+
+/* Bildirim hapı sayfa alanının üstünde, ortada çıkar; sekmeleri ve adresi örtmez (shell/common.mjs placeToast). */
+:root #rigel-toast {
+  top: var(--rigel-toast-y, 14px);
+  left: var(--rigel-toast-x, 50%);
 }

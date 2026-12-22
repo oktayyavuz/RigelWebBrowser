@@ -11,7 +11,7 @@
 #rigel-focus-chip:hover { border-color: var(--accent, #5fa9dd); }
 #rigel-focus-chip:active { transform: scale(0.97); }
 #rigel-focus-chip:focus-visible { outline: 2px solid var(--accent, #5fa9dd); outline-offset: 2px; }
-#rigel-focus-chip .rgl-fc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #5fa9dd); box-shadow: 0 0 8px var(--accent, #5fa9dd); }
+#rigel-focus-chip .rgl-fc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #5fa9dd); }
 #rigel-focus-chip .rgl-fc-label { color: var(--text-dim, #9aa3b5); font-weight: 500; }
 #rigel-focus-chip .rgl-fc-time { font-variant-numeric: tabular-nums; letter-spacing: 0.2px; }
 :root[inDOMFullscreen] #rigel-focus-chip, :root[rigel-cinema] #rigel-focus-chip { opacity: 0.55; }

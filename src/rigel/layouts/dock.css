@@ -114,7 +114,6 @@
     margin-left: -2.5px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
     pointer-events: none;
   }
   .rigel-dtab > * {

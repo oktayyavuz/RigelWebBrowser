@@ -766,8 +766,9 @@ export function init(win) {
   }
 
   // --- Başlangıç -------------------------------------------------------------------
-  if (!Services.prefs.prefHasUserValue(PREF) && !isPrivate) writeSpaces(spaces);
+  // Önce sekmeler alanına yerleşir: tercih yazılınca gözlemci hemen çalışır, alan boş görünürse fazladan sekme açar.
   for (const tab of gBrowser.tabs) syncTab(tab);
+  if (!Services.prefs.prefHasUserValue(PREF) && !isPrivate) writeSpaces(spaces);
   render();
   mount();
   root.setAttribute("data-rigel-space", active);

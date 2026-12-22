@@ -49,7 +49,8 @@ $("search").addEventListener("submit", e => {
 if (!window.browsingContext?.usePrivateBrowsing) $("warn").hidden = false;
 
 // Tab'a basıp adres çubuğuna yazmaya başlayan kullanıcının odağını çalma: yalnız çubuk odakta değilse kutuya odaklan.
-const chromeWin = window.browsingContext?.top?.embedderElement?.ownerGlobal;
+const host = window.browsingContext?.top?.embedderElement;
+const chromeWin = host?.documentGlobal ?? host?.ownerGlobal;
 if (!chromeWin?.gURLBar?.focused) input.focus();
 
 loadEngine();

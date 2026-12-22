@@ -5,8 +5,8 @@
 
 import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 
-const TT = "resource:///modules/taskbartabs/TaskbarTabs.sys.mjs";
-const TT_UTILS = "resource:///modules/taskbartabs/TaskbarTabsUtils.sys.mjs";
+const TT = "moz-src:///browser/components/taskbartabs/TaskbarTabs.sys.mjs";
+const TT_UTILS = "moz-src:///browser/components/taskbartabs/TaskbarTabsUtils.sys.mjs";
 const PREF = "browser.taskbarTabs.enabled";
 
 const taskbarTabs = () => ChromeUtils.importESModule(TT).TaskbarTabs;
@@ -21,7 +21,9 @@ export function whyNot(tab) {
   try { uri = tab?.linkedBrowser?.currentURI; } catch {}
   if (!uri || !/^https?$/.test(uri.scheme)) return "Yalnız web siteleri uygulama olarak kurulabilir.";
   if (/^[\d.]+$|:/.test(uri.host)) return "IP adresli siteler uygulama olarak kurulamaz.";
-  if (tab.ownerGlobal?.PrivateBrowsingUtils?.isWindowPrivate(tab.ownerGlobal)) return "Gizli pencereden uygulama kurulamaz.";
+  // Firefox 161: XUL öğelerinde ownerGlobal yerine documentGlobal var.
+  const win = tab.documentGlobal ?? tab.ownerGlobal;
+  if (win?.PrivateBrowsingUtils?.isWindowPrivate(win)) return "Gizli pencereden uygulama kurulamaz.";
   return null;
 }
 

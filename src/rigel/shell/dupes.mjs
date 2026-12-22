@@ -3,7 +3,7 @@
 // Yalnız http(s) ve file adresleri için; about:, yeni sekme, aynı belge içi gezinme (hash, pushState) ve yeniden yükleme sayılmaz.
 // Maliyet: her üst düzey konum değişiminde açık sekmeler üzerinde tek geçiş (sekme sayısı kadar dize karşılaştırması).
 
-import { el, icon, tabLabel } from "./common.mjs";
+import { el, icon, placeToast, tabLabel } from "./common.mjs";
 
 const STARTUP_QUIET_MS = 5000;
 const SHOW_MS = 7000;
@@ -35,6 +35,7 @@ export function watchDuplicates(win) {
       }
     })();
     const go = el(doc, "button", { class: "rigel-toast-act", title: fresh ? "Açık olana geç, bu sekmeyi kapat" : "Açık olana geç" }, "Geç");
+    placeToast(win);
     toastEl = el(doc, "div", { id: "rigel-toast", class: "rigel-dup-toast", role: "status", title: tabLabel(other) },
       icon(doc, "tab", 14), el(doc, "span", { text: "Bu sayfa zaten açık" }), go);
     go.addEventListener("click", () => {

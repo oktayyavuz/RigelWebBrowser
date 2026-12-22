@@ -69,6 +69,14 @@ export function init(win) {
     urlbar.toggleAttribute("rigel-simple", !!name);
   };
 
+  // Güvenlik etiketi ("Güvenli değil") genişleyince ad onun üstüne binmesin.
+  const badge = doc.getElementById("trust-icon-container");
+  const sizes = badge ? new win.ResizeObserver(() => {
+    const b = badge.getBoundingClientRect();
+    urlbar.style.setProperty("--rigel-urlbar-simple-start", `${Math.max(44, Math.ceil(b.right - urlbar.getBoundingClientRect().left) + 6)}px`);
+  }) : null;
+  sizes?.observe(badge);
+
   const progress = {
     onLocationChange: (browser) => {
       if (browser === gBrowser.selectedBrowser) update();
@@ -84,6 +92,8 @@ export function init(win) {
     gBrowser.removeTabsProgressListener(progress);
     gBrowser.tabContainer.removeEventListener("TabSelect", update);
     Services.prefs.removeObserver(PREF, obs);
+    sizes?.disconnect();
+    urlbar.style.removeProperty("--rigel-urlbar-simple-start");
     urlbar.removeAttribute("rigel-simple");
     doc.documentElement.removeAttribute("rigel-url-simple");
     label.remove();
