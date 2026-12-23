@@ -15,7 +15,7 @@ _repo="${RIGEL_SRC:-$(cd "$startdir/../.." && pwd)}"
 pkgname=rigel-browser
 pkgver="$(tr -d '[:space:]' < "$_repo/VERSION")"
 pkgrel=1
-_ffver=158.0.1
+_ffver=161.0.1
 pkgdesc='Rigel: Firefox tabanlı, Zen tarzı kişisel web tarayıcısı (Mozilla Firefox ikilisi + Rigel arayüzü)'
 arch=('x86_64')
 url='https://github.com/oktayyavuz/RigelWebBrowser'
@@ -42,8 +42,8 @@ optdepends=(
 makedepends=('python')   # omni.ja yeniden markalama (scripts/lib/rebrand.py)
 options=('!strip' '!debug')
 source=("firefox-${_ffver}.tar.xz::https://archive.mozilla.org/pub/firefox/releases/${_ffver}/linux-x86_64/tr/firefox-${_ffver}.tar.xz")
-# https://archive.mozilla.org/pub/firefox/releases/158.0.1/SHA256SUMS (linux-x86_64/tr/firefox-158.0.1.tar.xz)
-sha256sums=('3de87bf6ad8b2b12371f79a61301eb7cc1a14072de96eff787c1fd01f220d305')
+# https://archive.mozilla.org/pub/firefox/releases/161.0.1/SHA256SUMS (linux-x86_64/tr/firefox-161.0.1.tar.xz)
+sha256sums=('41ab7f93b4ed74a496d5a4bb66b3cc3b110b4405a638fcea1a7c4fee1d1722f8')
 noextract=()
 
 prepare() {
