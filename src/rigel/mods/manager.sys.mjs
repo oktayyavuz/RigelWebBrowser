@@ -19,7 +19,7 @@
 //             stil sayfaları yeniden yüklenmeden canlı güncellenir.
 // Bildirimler: Services.obs "rigel-mods-list" (liste/dosya değişti), "rigel-mods-state" (etkin/ayar değişti).
 
-import { fetchEntryFiles, compareVersions, cleanMeta } from "chrome://userscripts/content/mods/store.sys.mjs";
+import { bundledEntries, fetchEntryFiles, compareVersions, cleanMeta } from "chrome://userscripts/content/mods/store.sys.mjs";
 
 // Ayırt edici meta alanları (mod.json): category, summary, conflicts. Katalogdan sonradan doldurulabilir (enrich).
 const META_KEYS = ["category", "summary", "conflicts"];
@@ -95,7 +95,11 @@ class ModManager {
 
   /** İlk çağrıda diskten okur, yerleşik modları kopyalar ve içerik CSS'ini uygular. */
   init() {
-    return (this.ready ??= this._init());
+    if (!this.ready) {
+      this.ready = this._init();
+      this.ready.then(() => this._refreshBundled()).catch(e => console.warn("[rigel] mod yenileme", e));
+    }
+    return this.ready;
   }
   async _init() {
     try {
@@ -200,7 +204,7 @@ class ModManager {
       // Kategori (renk|cam|animasyon|sekme|arac|davranis|sayfa|duzen; bilinmeyen = ""), ≤60 karakter özet, çakışan mod kimlikleri.
       ...cleanMeta(raw, id),
       // Mağazadan kurulduysa köken: { id, version, origin: "bundled"|"remote"|"url", source? }
-      store: raw?.store && typeof raw.store === "object" ? { id: String(raw.store.id ?? id), version: String(raw.store.version ?? ""), origin: String(raw.store.origin ?? ""), source: String(raw.store.source ?? "") } : undefined,
+      store: raw?.store && typeof raw.store === "object" ? { id: String(raw.store.id ?? id), version: String(raw.store.version ?? ""), origin: String(raw.store.origin ?? ""), source: String(raw.store.source ?? ""), ...(raw.store.edited ? { edited: true } : {}) } : undefined,
     };
   }
   async _readMod(id) {
@@ -232,6 +236,15 @@ class ModManager {
       }
     }
     this.mods = next;
+  }
+  /** Rigel'le gelen mağaza modları Rigel güncellenince yenilenir. Kullanıcının düzenlediği mod olduğu gibi kalır. */
+  async _refreshBundled() {
+    if (![...this.mods.values()].some(m => m.meta.store?.origin === "bundled")) return;
+    for (const e of await bundledEntries()) {
+      const st = this.mods.get(e.id)?.meta.store;
+      if (st?.origin !== "bundled" || st.edited || !this.hasUpdate(e)) continue;
+      try { await this.installFromCatalog(e); } catch (err) { console.warn("[rigel] mod yenilenemedi", e.id, err); }
+    }
   }
   async _seedBuiltins() {
     let index = [];
@@ -328,7 +341,7 @@ class ModManager {
   async update(id, patch) {
     const m = this.mods.get(id);
     if (!m) throw new Error("mod yok: " + id);
-    const meta = this._normalize({ ...m.meta, ...patch, prefs: patch.prefs ?? m.meta.prefs }, id);
+    const meta = this._normalize({ ...m.meta, ...patch, prefs: patch.prefs ?? m.meta.prefs, ...(m.meta.store ? { store: { ...m.meta.store, edited: true } } : {}) }, id);
     const chrome = patch.chrome ?? m.chrome;
     const content = patch.content ?? m.content;
     await this._writeMod(id, meta, chrome, content, { layoutCss: m.layoutCss, script: m.script });

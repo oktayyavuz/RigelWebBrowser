@@ -318,6 +318,7 @@
   --urlbar-background-color: var(--surface);
   --urlbar-background-color-focus: var(--surface);
   --urlbar-border-radius: 10px;
+  --urlbar-background-border-open: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
   --urlbarview-background-color-hover: var(--hover);
   --urlbarview-background-color-selected: color-mix(in srgb, var(--accent) 22%, transparent);
   --urlbarview-text-color-selected: var(--text);
@@ -344,6 +345,9 @@
   }
   .urlbarView-background {
     border-radius: 0 0 14px 14px !important;
+  }
+  .urlbarView-row[type="switchtab"] .urlbarView-action {
+    border-color: var(--border-2);
   }
 }
 

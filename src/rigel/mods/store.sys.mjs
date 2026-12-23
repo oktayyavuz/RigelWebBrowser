@@ -320,6 +320,11 @@ async function readCache() {
   try { return JSON.parse(await IOUtils.readUTF8(cacheFile())); } catch { return null; }
 }
 
+/** Yalnız paketle gelen katalog (ağa çıkmaz). */
+export async function bundledEntries() {
+  return parseIndex(await fetchJSON(BUNDLED_INDEX, LIMITS.index), BUNDLED_INDEX, "bundled");
+}
+
 /**
  * Paket içi + (varsa) uzak katalog. Döndürür: { entries, remote: { url, state: "none"|"ok"|"cached"|"error", error?, count? } }.
  * Uzak katalog ulaşılamazsa profildeki son başarılı kopya kullanılır.
@@ -327,7 +332,7 @@ async function readCache() {
 export async function loadCatalog({ refresh = false } = {}) {
   if (cache && !refresh && Date.now() - cache.at < 60_000) return cache.result;
   const map = new Map();
-  for (const e of parseIndex(await fetchJSON(BUNDLED_INDEX, LIMITS.index), BUNDLED_INDEX, "bundled")) map.set(e.id, e);
+  for (const e of await bundledEntries()) map.set(e.id, e);
   const remote = { url: "", state: "none" };
   const url = Services.prefs.getStringPref(PREF_STORE_URL, "").trim();
   if (url) {

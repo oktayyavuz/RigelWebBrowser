@@ -41,7 +41,6 @@
   min-height: 92px;
   border-radius: 14px !important;
   background: color-mix(in srgb, var(--text) 4%, transparent);
-  mask-image: linear-gradient(to left, transparent, black 2ch);
 }
 :root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) .urlbarView-row-body,
 :root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) .urlbarView-row-body-top,
@@ -51,6 +50,7 @@
   overflow: hidden;
 }
 :root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) .urlbarView-favicon {
+  mask: none !important; /* Firefox'un rozet maskesi 16 px simgeye göre; burada simgeyi yapboz gibi keser */
   width: 32px !important;
   height: 32px !important;
   margin: 0 !important;
@@ -59,7 +59,17 @@
   border-radius: 12px;
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
-:root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) .urlbarView-title { font-size: 12.5px; text-align: center; }
+:root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) :is(.urlbarView-row-body, .urlbarView-row-body-top-no-wrap) { width: 100%; min-width: 0 !important; }
+:root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) .urlbarView-title {
+  display: block !important;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12.5px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) :is(.urlbarView-title, .urlbarView-url) { mask-image: none !important; }
 /* Başlığın altında küçük, soluk alan adı */
 :root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) .urlbarView-row-body-top {
   flex-direction: column !important;
@@ -77,7 +87,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) :is(.urlbarView-title-separator, .urlbarView-type-icon, .urlbarView-action, .urlbarView-row-body-description, .urlbarView-row-body-bottom) {
+:root:root:root[rigel-mod-quick-grid-grid] #urlbar:not([usertyping]) :is(.urlbarView-title-separator, .urlbarView-switchToTab-accessory, .urlbarView-type-icon, .urlbarView-action, .urlbarView-row-body-description, .urlbarView-row-body-bottom) {
   display: none !important;
 }
 /* Ada, Dock ve Komuta: adres paleti boşken açık sekmeler büyük simgeli karolar olur (adres çubuğunun yerine palet açılır) */
