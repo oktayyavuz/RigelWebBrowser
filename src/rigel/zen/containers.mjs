@@ -2,11 +2,19 @@
 // etkin alanın varsayılan kapsayıcısını seçen komutlar. İşaretler: Yan Panel/Klasik'te Firefox'un
 // kendi renk çizgisi, Ada/Dock/Komuta ve sekme panelinde identity-color-* sınıfı (zen/zen.css).
 
+const PLUS_SEEN = "rigel.containers.plusReset";
+
 export function init(win) {
   const { gBrowser } = win;
   const isPrivate = win.PrivateBrowsingUtils?.isWindowPrivate(win) ?? false;
   const CIS = win.ContextualIdentityService;
   Services.prefs.getDefaultBranch("").setBoolPref("privacy.userContext.enabled", true);
+  // + düğmesi hep yeni sekme açar; kapsayıcılar sağ tıkta. Firefox'un "her yeni sekmede sor" seçeneği eski
+  // profillerde açık kalabiliyordu: bir kez kapatılır, isteyen Ayarlar > Sekmeler'den açar.
+  if (!Services.prefs.getBoolPref(PLUS_SEEN, false)) {
+    Services.prefs.clearUserPref("privacy.userContext.newTabContainerOnLeftClick.enabled");
+    Services.prefs.setBoolPref(PLUS_SEEN, true);
+  }
 
   const enabled = () => !isPrivate && !!CIS && Services.prefs.getBoolPref("privacy.userContext.enabled", false);
   const identities = () => (CIS?.getPublicIdentities() ?? []).map(i => ({

@@ -198,6 +198,8 @@ function sekmeler() {
         control: toggle("browser.tabs.closeWindowWithLastTab") }),
       row({ id: "warnClose", label: "Birden çok sekmeyi kapatırken sor", keywords: "uyarı onay kapat sekme warn",
         control: toggle("browser.tabs.warnOnClose") }),
+      row({ id: "plusAsk", label: "+ düğmesi kapsayıcı sorsun", desc: "Kapalıyken + doğrudan yeni sekme açar. Kapsayıcılar sağ tıkta durur.", keywords: "yeni sekme artı düğme kapsayıcı container menü",
+        control: toggle("privacy.userContext.newTabContainerOnLeftClick.enabled") }),
       row({ id: "mru", label: "Ctrl+Tab", desc: "Basılı tutunca sekmelerin küçük resimleri çıkar. Son kullanılan: en son baktığın sekme önde.", keywords: "ctrl tab son kullanılan sıra küçük resim geçiş recently used switcher",
         control: seg([["recent", "Son kullanılan"], ["order", "Şerit sırası"], ["off", "Küçük resimsiz"]], {
           get: () => getPref("rigel.switcher", "recent"), set: v => setPref("rigel.switcher", v), names: ["rigel.switcher"],
