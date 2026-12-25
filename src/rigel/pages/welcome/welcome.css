@@ -17,7 +17,7 @@ small { color: var(--text-faint); font-size: 12.5px; }
 .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background:
     radial-gradient(60% 45% at 78% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
-    radial-gradient(50% 40% at 0% 100%, color-mix(in srgb, var(--logo-a) 10%, transparent), transparent 70%); }
+    radial-gradient(50% 40% at 0% 100%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 70%); }
 .sky::before, .sky::after { content: ""; position: absolute; inset: 0; opacity: .5;
   background-image:
     radial-gradient(1.2px 1.2px at 12% 18%, var(--text-dim), transparent), radial-gradient(1px 1px at 32% 72%, var(--text-dim), transparent),
@@ -72,7 +72,7 @@ small { color: var(--text-faint); font-size: 12.5px; }
 .progress { position: relative; }
 .progress ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
 .track { position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; border-radius: 1px; background: var(--border-2); overflow: hidden; }
-.track i { position: absolute; inset: 0; background: linear-gradient(var(--logo-a), var(--accent)); transform-origin: top;
+.track i { position: absolute; inset: 0; background: linear-gradient(var(--accent-2), var(--accent)); transform-origin: top;
   transform: scaleY(var(--p, 0)); transition: transform var(--rigel-dur-3) var(--rigel-ease-out); }
 .rs { width: 100%; display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 10px; color: var(--text-faint);
   transition: transform var(--rigel-dur-1) var(--rigel-ease-out); }
@@ -155,27 +155,20 @@ h2 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -.4px;
 .fine { margin: 22px 0 0; color: var(--text-faint); font-size: 12.5px; }
 .fine kbd { font-size: 10.5px; }
 .orb { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
-.halo { position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--logo-b) 32%, transparent), color-mix(in srgb, var(--logo-a) 10%, transparent) 60%, transparent);
-  animation: halo-in 900ms var(--rigel-ease-out) both 200ms, breathe 6s ease-in-out 1.1s infinite alternate; }
-@keyframes halo-in { from { opacity: 0; transform: scale(.6); } }
-@keyframes breathe { from { opacity: 1; transform: scale(1); } to { opacity: .55; transform: scale(.92); } }
-
-/* Logo: halka çizilir, gezegen yörüngede döner ve boşluğa oturur, yıldız parlar. */
-.alogo { overflow: visible; }
-.alogo .planet, .alogo .star { transform-box: view-box; transform-origin: 16px 16px; }
-.alogo.intro .ring { animation: ring-draw 1100ms var(--rigel-ease-out) both 250ms; }
-.alogo.intro .planet { animation: orbit 1100ms var(--rigel-ease-out) both 250ms; }
-.alogo.intro .star { animation: star-in 700ms var(--rigel-ease-spring) both 750ms, glint 5s ease-in-out 2.2s infinite; }
-@keyframes ring-draw { from { stroke-dashoffset: 60.168; } }
-@keyframes orbit { from { transform: rotate(-273.6deg); opacity: 0; } 15% { opacity: 1; } }
-@keyframes star-in { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
-@keyframes glint { 0%, 86%, 100% { transform: none; } 92% { transform: scale(.82) rotate(45deg); } }
-.alogo.outro .ring { animation: ring-draw 800ms var(--rigel-ease-out) both 100ms; }
-.alogo.outro .planet { animation: orbit 800ms var(--rigel-ease-out) both 100ms; }
-.alogo.outro .star { animation: star-in 600ms var(--rigel-ease-spring) both 400ms; }
+/* Logo: üç bant birbirinin altından çıkarak sırayla çizilir, halka bu sırada yerine döner.
+   Uzunluklar theme/logo.mjs'deki yaylardan: bant 126° = 22.82, üstteki yarım bant 64° = 11.59. */
+.alogo { overflow: visible; --d: 300ms; --s: 200ms; }
+.alogo .bantlar { transform-box: view-box; transform-origin: 16px 16px; }
+.alogo.outro { --d: 220ms; --s: 80ms; }
+:is(.alogo.intro, .alogo.outro) .bantlar { animation: halka-don calc(var(--d) * 3.6) var(--rigel-ease-out) both var(--s); }
+:is(.alogo.intro, .alogo.outro) path { --l: 22.82; stroke-dasharray: var(--l) 60; animation: bant-ciz var(--d) linear both; }
+:is(.alogo.intro, .alogo.outro) .b1 { animation-delay: var(--s); }
+:is(.alogo.intro, .alogo.outro) .b2 { animation-delay: calc(var(--s) + var(--d)); }
+:is(.alogo.intro, .alogo.outro) .b3 { animation-delay: calc(var(--s) + var(--d) * 2); }
+:is(.alogo.intro, .alogo.outro) .b3u { --l: 11.59; animation-delay: calc(var(--s) + var(--d) * 2.492); animation-duration: calc(var(--d) * .508); }
+@keyframes bant-ciz { from { stroke-dashoffset: var(--l); opacity: 0; } 1% { opacity: 1; } }
+@keyframes halka-don { from { transform: rotate(-150deg); } }
 .done-mark { position: relative; align-self: center; width: 120px; height: 120px; display: grid; place-items: center; margin-bottom: 4px; }
-.done-mark .halo { animation: halo-in 700ms var(--rigel-ease-out) both; }
 
 /* --- 1: Aktar ------------------------------------------------------------------------------------ */
 .browsers { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
@@ -252,7 +245,7 @@ h2 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -.4px;
 .mk .count { display: flex; gap: .25em; padding: .3em .45em; border-radius: .4em; border: 1px solid var(--accent-line); background: var(--surface-2); }
 .mk .count i { width: .7em; height: .7em; border-radius: 50%; background: #e0a43a; } .mk .count i + i { background: var(--accent); }
 .mk .pg { flex: 1; min-height: 0; background: var(--mk-page); padding: 1.4em 1.6em; display: flex; flex-direction: column; gap: .7em; }
-.mk .pg .hero { height: 38%; border-radius: .6em; background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 40%, var(--surface-2)), color-mix(in srgb, var(--logo-a) 20%, var(--surface-2))); }
+.mk .pg .hero { height: 38%; border-radius: .6em; background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 40%, var(--surface-2)), color-mix(in srgb, var(--accent-2) 20%, var(--surface-2))); }
 .mk .pg .ln { height: .55em; width: 62%; border-radius: 1em; background: var(--surface-2); }
 .mk .pg .ln.s { width: 40%; }
 .mk .pg .cards { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em; }

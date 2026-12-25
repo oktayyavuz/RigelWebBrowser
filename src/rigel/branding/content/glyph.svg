@@ -1,7 +1,2 @@
-<!-- Rigel logosunun tek renkli hali (aynı geometri). Firefox'un context-fill glifleri yerine geçer. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="none">
-  <circle cx="16" cy="16" r="12.6" stroke="context-fill" stroke-width="2.6" stroke-linecap="round"
-    stroke-dasharray="60.168 19" stroke-dashoffset="-0.792"/>
-  <circle cx="25.9" cy="7.6" r="2.6" fill="context-fill"/>
-  <path d="M16 6.4C16 11.1 18.9 15.3 23.6 16C18.9 16.7 16 20.9 16 25.6C16 20.9 13.1 16.7 8.4 16C13.1 15.3 16 11.1 16 6.4Z" fill="context-fill"/>
-</svg>
+<!-- Rigel logosunun tek renkli hali. Firefox'un context-fill glifleri yerine geçer. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="none"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><g fill="none" stroke-width="8.875" stroke-linecap="round"><path stroke="#000" d="M16 27.375A11.375 11.375 0 0 1 8.389 7.547"/><path stroke="#fff" d="M16 27.375A11.375 11.375 0 0 1 6.797 9.314"/><path stroke="#000" d="M25.851 10.313A11.375 11.375 0 0 1 12.485 26.818"/><path stroke="#fff" d="M25.851 10.313A11.375 11.375 0 0 1 14.811 27.313"/><path stroke="#000" d="M6.149 10.313A11.375 11.375 0 0 1 27.126 13.635"/><path stroke="#fff" d="M6.149 10.313A11.375 11.375 0 0 1 26.392 11.373"/><path stroke="#000" d="M4.963 13.248A11.375 11.375 0 0 1 8.389 7.547"/><path stroke="#fff" d="M4.798 17.975A11.375 11.375 0 0 1 6.797 9.314"/></g></mask><path fill="context-fill" mask="url(#m)" d="M0 0h32v32H0z"/></svg>

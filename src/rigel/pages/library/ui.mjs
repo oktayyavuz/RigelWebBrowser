@@ -1,6 +1,7 @@
 // Kitaplık için ortak yardımcılar: DOM kurma, simgeler, biçimler, pencere köprüsü, iletişim kutusu, bildirim.
 // Sayfa chrome:// olduğundan `Services`, `Cc`, `Ci`, `ChromeUtils` doğrudan kullanılabilir.
 
+import { logoOgesi } from "chrome://userscripts/content/theme/logo.mjs";
 const SVGNS = "http://www.w3.org/2000/svg";
 
 /** h("div", { class, text, onclick, … }, ...çocuklar). `on*` dinleyici. */
@@ -63,21 +64,8 @@ export function icon(name, size = 18) {
   return s;
 }
 
-export function logo(size = 24) {
-  const id = "lg" + Math.random().toString(36).slice(2, 7);
-  const s = document.createElementNS(SVGNS, "svg");
-  s.setAttribute("viewBox", "0 0 32 32");
-  s.setAttribute("width", size);
-  s.setAttribute("height", size);
-  s.setAttribute("fill", "none");
-  s.innerHTML = `<defs>
-    <linearGradient id="${id}r" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#5b86e0"/><stop offset="0.6" stop-color="#5fa9dd"/><stop offset="1" stop-color="#7cc3dc"/></linearGradient>
-    <linearGradient id="${id}s" x1="8" y1="6" x2="25" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#7cc3dc"/><stop offset="0.55" stop-color="#5fa9dd"/><stop offset="1" stop-color="#5b86e0"/></linearGradient></defs>
-    <circle cx="16" cy="16" r="12.6" stroke="url(#${id}r)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="60.168 19" stroke-dashoffset="-0.792" opacity="0.9"/>
-    <circle cx="25.9" cy="7.6" r="2.5" fill="url(#${id}r)"/>
-    <path d="M16 6.4C16 11.1 18.9 15.3 23.6 16C18.9 16.7 16 20.9 16 25.6C16 20.9 13.1 16.7 8.4 16C13.1 15.3 16 11.1 16 6.4Z" fill="url(#${id}s)"/>`;
-  return s;
-}
+/** Rigel logosu (çizim theme/logo.mjs'de). */
+export const logo = (size = 24) => logoOgesi(document, size);
 
 // ---- Biçimler ----
 export function hostOf(url) {

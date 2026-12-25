@@ -1,10 +1,10 @@
-/* Rigel tasarım belirteçleri. Logo gradyanı: #5b86e0 → #5fa9dd → #7cc3dc (yalnız marka; arayüz vurguyu --accent ile alır).
+/* Rigel tasarım belirteçleri. Logo turuncuları: #d63a00 → #ff6a13 → #ffa94d (yalnız marka, çizim theme/logo.mjs; arayüz vurguyu --accent ile alır).
    Tema ve vurgu rengi kök öğede: <window data-rigel-theme="dark|light" data-rigel-accent>. theme/theme.mjs yazar.
    Sayfalar (chrome://rigel) theme/page.mjs ile aynı öznitelikleri alır. */
 :root {
-  --logo-a: #5b86e0;
-  --logo-b: #5fa9dd;
-  --logo-c: #7cc3dc;
+  --logo-a: #d63a00;
+  --logo-b: #ff6a13;
+  --logo-c: #ffa94d;
 
   --bg: #0c0f16;
   --bar: #0f131c;

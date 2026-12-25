@@ -1,6 +1,7 @@
 // Kurulum sihirbazı: Hoş geldin → Aktar → Görünüm → Düzen → Arama → Gizlilik → Hazır.
 // Seçimler anında uygulanır (tema, vurgu ve düzen canlı değişir); bitince rigel.welcome.done = true.
 // Klavye: ← / → adımlar arasında, Enter sonraki adım. Adım adreste (#3) tutulur.
+import { logoOgesi } from "chrome://userscripts/content/theme/logo.mjs";
 import {
   h, icon, getPref, setPref, watch, toggle, chromeWin, engineList, engineIcon, disposeAll, searchService, LAYOUTS, ACCENTS,
 } from "../settings/ui.mjs";
@@ -34,7 +35,6 @@ function finish() {
 }
 
 // ---- Küçük yardımcılar -----------------------------------------------------------------------
-const SVGNS = "http://www.w3.org/2000/svg";
 const EXTRA = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   monitor: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',
@@ -65,24 +65,8 @@ const actions = ({ next = "Devam", skip = false, onNext } = {}) => h("footer", {
   skip && ghost("Atla", () => go(step + 1)),
   primary(next, onNext ?? (() => go(step + 1))));
 
-// Rigel logosu, parçaları ayrı ayrı canlandırılabilir (theme/logo.svg ile aynı geometri).
-function animLogo(size, cls = "") {
-  const id = "al" + Math.random().toString(36).slice(2, 7);
-  const s = document.createElementNS(SVGNS, "svg");
-  s.setAttribute("viewBox", "0 0 32 32");
-  s.setAttribute("width", size);
-  s.setAttribute("height", size);
-  s.setAttribute("fill", "none");
-  s.setAttribute("class", "alogo " + cls);
-  s.setAttribute("aria-hidden", "true");
-  s.innerHTML = `<defs>
-    <linearGradient id="${id}r" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#5b86e0"/><stop offset="0.6" stop-color="#5fa9dd"/><stop offset="1" stop-color="#7cc3dc"/></linearGradient>
-    <linearGradient id="${id}s" x1="8" y1="6" x2="25" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#7cc3dc"/><stop offset="0.55" stop-color="#5fa9dd"/><stop offset="1" stop-color="#5b86e0"/></linearGradient></defs>
-    <circle class="ring" cx="16" cy="16" r="12.6" stroke="url(#${id}r)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="60.168 98.168" stroke-dashoffset="-0.792" opacity="0.9"/>
-    <g class="planet"><circle cx="25.9" cy="7.6" r="2.5" fill="url(#${id}r)"/></g>
-    <path class="star" d="M16 6.4C16 11.1 18.9 15.3 23.6 16C18.9 16.7 16 20.9 16 25.6C16 20.9 13.1 16.7 8.4 16C13.1 15.3 16 11.1 16 6.4Z" fill="url(#${id}s)"/>`;
-  return s;
-}
+// Rigel logosu; bantları welcome.css sırayla çizer.
+const animLogo = (size, cls = "") => logoOgesi(document, size, "alogo " + cls);
 
 // Tercih değişikliğini (tema gibi tüm sayfayı boyayan) yumuşak bir geçişle uygula.
 function smoothly(fn) {
@@ -106,7 +90,7 @@ const mock = (id, cls = "") => h("div", { class: `mk mk-${id} ${cls}`, html: MOC
 // ---- Sayfalar ---------------------------------------------------------------------------------
 function heroScene() {
   return h("div", { class: "wrap hero" },
-    h("div", { class: "orb" }, h("span", { class: "halo" }), animLogo(132, "intro")),
+    h("div", { class: "orb" }, animLogo(148, "intro")),
     h("h1", { text: "Rigel'e hoş geldin" }),
     h("p", { class: "lead", text: "Sade, hızlı ve sana ait bir tarayıcı. Bir dakikada kendine göre ayarlayalım." }),
     h("div", { class: "cta" }, primary("Başlayalım", () => go(1))),
@@ -407,7 +391,7 @@ function readyScene() {
     return t;
   };
   return h("div", { class: "wrap w-mid" },
-    h("div", { class: "done-mark" }, h("span", { class: "halo" }), animLogo(72, "outro")),
+    h("div", { class: "done-mark" }, animLogo(84, "outro")),
     h("header", { class: "head center" }, h("h2", { text: "Hazırsın" }), h("p", { class: "lead", text: "Seçimlerin kaydedildi. Rigel'i hızlı kullanmak için üç kısayol:" })),
     h("div", { class: "content" },
       h("div", { class: "tips" },
