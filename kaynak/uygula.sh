@@ -21,6 +21,13 @@ cp -r "$R/src/rigel/." $C/JS/; cp -r "$R/vendor/fx-autoconfig/profile/chrome/uti
 cp "$K/RigelLoader.sys.mjs" $C/; cp "$R/prefs/rigel.js" $C/00-rigel.js; cp "$R/distribution/policies.json" $C/policies.json
 # Varsayılan dil Türkçe. "00-" öneki: ayar dosyaları ters ada göre okunur, bizimki firefox.js'ten sonra gelsin.
 printf '\npref("intl.locale.requested", "tr");\n' >> $C/00-rigel.js
+# Google indirilen dosya listelerini yalnız Mozilla'nın anahtarına verir. İstekte kalırlarsa yanıt 404 olur ve
+# zararlı site listeleri de inmez.
+cat >> $C/00-rigel.js <<'P'
+pref("urlclassifier.downloadBlockTable", "");
+pref("urlclassifier.downloadAllowTable", "");
+pref("browser.safebrowsing.downloads.remote.enabled", false);
+P
 # Paketleyici *.manifest dosyalarını ayıklar; çalışma anında kaydettiklerimiz .kayit uzantısıyla taşınır.
 mv $C/utils/chrome.manifest $C/utils/chrome.kayit; mv $C/JS/branding/chrome.manifest $C/JS/branding/chrome.kayit
 sed -i 's/chrome\.manifest/chrome.kayit/g' $C/JS/branding.sys.mjs
