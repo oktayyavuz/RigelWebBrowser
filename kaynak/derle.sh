@@ -6,7 +6,8 @@ set -euo pipefail
 K="$(dirname "$(readlink -f "$0")")"; . "$K/ortam.sh"
 export RIGEL_KIP="${1:-hazir}" FF_COMMIT MOZCONFIG="$K/mozconfig"
 case "$RIGEL_KIP" in
-  hazir) export MOZ_ARTIFACT_TASK="$FF_GOREV" ;;
+  # hazir kipinde PyPI paketleri gerekmez; tam kipinde araç indirme adımı onları kullanır
+  hazir) export MOZ_ARTIFACT_TASK="$FF_GOREV" MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none ;;
   tam) ;;
   *) sed -n '2,4p' "$0"; exit 1 ;;
 esac
