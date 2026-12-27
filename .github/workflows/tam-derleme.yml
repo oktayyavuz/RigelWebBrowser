@@ -20,6 +20,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Güvenli Gezinti anahtarı
+        env:
+          ANAHTAR: ${{ secrets.GOOGLE_SAFEBROWSING_KEY }}
+        run: |
+          # Uzun derlemeden önce anahtarın gerçekten çalıştığını gör
+          a="$RUNNER_TEMP/google-anahtar"; (umask 077; printf '%s' "$ANAHTAR" | tr -d '[:space:]' > "$a")
+          [ -s "$a" ] || { echo "GOOGLE_SAFEBROWSING_KEY boş"; exit 1; }
+          k=$(printf 'X-Goog-Api-Key: %s' "$(cat "$a")" | curl -sS -o /dev/null -w '%{http_code}' -H @- https://safebrowsing.googleapis.com/v4/threatLists)
+          echo "Google yanıtı: $k"; [ "$k" = 200 ]
+          echo "RIGEL_GOOGLE_ANAHTAR=$a" >> "$GITHUB_ENV"
+
       - name: Yer aç
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost

@@ -6,6 +6,8 @@ ac_add_options --with-branding=browser/branding/rigel
 ac_add_options --with-app-basename=Rigel
 ac_add_options --with-distribution-id=com.rigeltechs.rigel
 ac_add_options --disable-tests
+# Zararlı site uyarıları için Google anahtarı (dosya yolu); verilmezse derleme sürer ama uyarılar çalışmaz
+[ -z "${RIGEL_GOOGLE_ANAHTAR:-}" ] || ac_add_options --with-google-safebrowsing-api-keyfile=$RIGEL_GOOGLE_ANAHTAR
 export MOZILLA_OFFICIAL=1
 export MOZ_REQUIRE_SIGNING=
 export MOZ_SOURCE_REPO=https://github.com/mozilla-firefox/firefox
