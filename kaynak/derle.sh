@@ -20,4 +20,8 @@ if [[ $RIGEL_KIP == hazir ]]; then # hazır motorun başlatıcısı "firefox" ad
 fi
 nice -n 10 ./mach --no-interactive package-multi-locale --locales en-US tr
 C="$RIGEL_KAYNAK/cikti-$RIGEL_KIP"; rm -rf "$C"; cp -rL "$B/rigel" "$C"
+# Arayüz pakete eksiksiz girdi mi?
+diff -rq "$RIGEL_KAYNAK/firefox/browser/components/rigel/JS" "$C/browser/rigel/JS" | grep '^Only\|^Yalnızca' \
+  && { echo "Paketteki arayüz dosyaları eksik ya da yanlış yerde." >&2; exit 1; }
+[[ -f $C/browser/rigel/utils/chrome.kayit ]] || { echo "Arayüz yükleyicisi pakette yok." >&2; exit 1; }
 echo "Hazır: $C/rigel"

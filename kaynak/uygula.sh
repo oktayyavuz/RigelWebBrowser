@@ -25,13 +25,22 @@ printf '\npref("intl.locale.requested", "tr");\n' >> $C/00-rigel.js
 mv $C/utils/chrome.manifest $C/utils/chrome.kayit; mv $C/JS/branding/chrome.manifest $C/JS/branding/chrome.kayit
 sed -i 's/chrome\.manifest/chrome.kayit/g' $C/JS/branding.sys.mjs
 printf 'Rigel\n' | tee $C/CSS/OKU.txt > $C/resources/OKU.txt
-cat > $C/moz.build <<'M'
-EXTRA_JS_MODULES += ["RigelLoader.sys.mjs"]
-JS_PREFERENCE_FILES += ["00-rigel.js"]
-for d in ("CSS", "JS", "resources", "utils"):
-    FINAL_TARGET_FILES.rigel[d] += [f"{d}/**"]
-FINAL_TARGET_FILES[".."].distribution += ["policies.json"]
-M
+# Dosyalar tek tek yazılır: "**" kalıbı hazir ve tam kiplerinde farklı klasörlere açılıyor.
+python3 -I - "$C" <<'P'
+import os, sys
+c = sys.argv[1]
+out = ['EXTRA_JS_MODULES += ["RigelLoader.sys.mjs"]', 'JS_PREFERENCE_FILES += ["00-rigel.js"]',
+       'FINAL_TARGET_FILES[".."].distribution += ["policies.json"]']
+for ust in ("CSS", "JS", "resources", "utils"):
+    for d, alt, dosyalar in os.walk(os.path.join(c, ust)):
+        alt.sort()
+        yol = os.path.relpath(d, c)
+        if dosyalar:
+            hedef = "".join(f'["{p}"]' for p in yol.split(os.sep))
+            liste = "".join(f'    "{yol}/{f}",\n' for f in sorted(dosyalar, key=str.lower))
+            out.append(f"FINAL_TARGET_FILES.rigel{hedef} += [\n{liste}]")
+open(os.path.join(c, "moz.build"), "w").write("\n".join(out) + "\n")
+P
 sed -i '0,/^DIRS += \[/s//DIRS += [\n    "rigel",/' browser/components/moz.build
 printf '\n# Rigel arayüzü\ncategory browser-before-ui-startup resource:///modules/RigelLoader.sys.mjs RigelLoader.init\n' >> browser/components/BrowserComponents.manifest
 printf '\n; Rigel\n@RESPATH@/browser/rigel/*\n@RESPATH@/browser/@PREF_DIR@/00-rigel.js\n@RESPATH@/distribution/policies.json\n' >> browser/installer/package-manifest.in
