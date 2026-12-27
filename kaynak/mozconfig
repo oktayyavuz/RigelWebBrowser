@@ -1,0 +1,25 @@
+# RIGEL_KIP=hazir: motor Mozilla'nın derlemesinden gelir, birkaç dakika sürer (arayüz geliştirme)
+# RIGEL_KIP=tam:   motor dahil her şey kaynaktan derlenir
+ac_add_options --enable-application=browser
+ac_add_options --enable-update-channel=release
+ac_add_options --with-branding=browser/branding/rigel
+ac_add_options --with-app-basename=Rigel
+ac_add_options --with-distribution-id=com.rigeltechs.rigel
+ac_add_options --disable-tests
+export MOZILLA_OFFICIAL=1
+export MOZ_REQUIRE_SIGNING=
+export MOZ_SOURCE_REPO=https://github.com/mozilla-firefox/firefox
+export MOZ_SOURCE_CHANGESET=$FF_COMMIT
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../derleme-$RIGEL_KIP
+if [ "$RIGEL_KIP" = tam ]; then
+  ac_add_options --enable-bootstrap
+  ac_add_options --enable-optimize
+  ac_add_options --disable-debug
+  ac_add_options --disable-debug-symbols
+  ac_add_options --disable-crashreporter
+  ac_add_options --disable-updater
+else
+  # Güncelleyici ve çökme bildiricisi hazır motorda açık gelir, burada kapatılamaz (policies.json ile kapalı)
+  ac_add_options --enable-artifact-builds
+fi
+[ -z "${RIGEL_IS:-}" ] || mk_add_options MOZ_PARALLEL_BUILD=$RIGEL_IS

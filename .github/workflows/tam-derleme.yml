@@ -1,0 +1,83 @@
+name: Tam derleme (deneme)
+
+# Rigel'i motoru dahil Firefox kaynağından derler ve sınar. Sürüm yayınlamaz; paket çalışmanın eki olarak 7 gün durur.
+on:
+  push:
+    branches: [kaynak-derleme]
+    paths: ['kaynak/**', '.github/workflows/tam-derleme.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tam-derleme
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Yer aç
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
+          sudo docker image prune -af >/dev/null || true
+          # Kaynak ve derleme, boş yeri çok olan diske konur
+          kok=$(df --output=avail / | tail -1); mnt=$(df --output=avail /mnt | tail -1)
+          if [ "$mnt" -gt "$kok" ]; then d=/mnt/rigel-kaynak; else d=/home/runner/rigel-kaynak; fi
+          sudo mkdir -p "$d"; sudo chown "$USER" "$d"
+          echo "RIGEL_KAYNAK=$d" >> "$GITHUB_ENV"
+          df -h / /mnt; free -g; nproc; echo "$d"
+
+      - name: Araçlar
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends librsvg2-bin libgtk-3-0t64 libasound2t64 libxt6t64 libdbus-glib-1-2
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup default 1.95.0
+
+      - name: Kaynağı indir
+        run: kaynak/indir.sh
+
+      - name: Derle
+        run: kaynak/derle.sh tam
+
+      - name: Yer ve süre
+        if: always()
+        run: df -h / /mnt; du -sh "$RIGEL_KAYNAK"/* || true
+
+      - name: Paketle
+        run: |
+          "$RIGEL_KAYNAK/cikti-tam/rigel" --version
+          head -12 "$RIGEL_KAYNAK/cikti-tam/application.ini"
+          tar -C "$RIGEL_KAYNAK" --transform 's/^cikti-tam/rigel/' -cJf rigel-tam-linux-x86_64.tar.xz cikti-tam
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rigel-tam-linux-x86_64
+          path: rigel-tam-linux-x86_64.tar.xz
+          compression-level: 0
+          retention-days: 7
+
+      - name: Sına
+        run: |
+          s="$RIGEL_KAYNAK/sinama"; cp -r "$RIGEL_KAYNAK/cikti-tam" "$s"
+          ln -s rigel "$s/firefox"; mkdir -p "$s/browser/defaults/preferences"
+          # Eklentilerin "hoş geldin" sekmeleri testlere karışmasın
+          python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["policies"].pop("Extensions",None); json.dump(d,open(p,"w"))' "$s/distribution/policies.json"
+          mkdir -p proto; r=0
+          for t in smoke klasik modes panels; do echo "== $t"; RIGEL_FIREFOX="$s" timeout 180 node "tests/$t.mjs" || r=1; done
+          exit $r
+
+      - name: Günlükler
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gunlukler
+          path: |
+            ${{ env.RIGEL_KAYNAK }}/derleme-tam/config.log
+            ${{ env.RIGEL_KAYNAK }}/derleme-tam/.mozbuild/logs/build/*.log
+          include-hidden-files: true
+          retention-days: 7
